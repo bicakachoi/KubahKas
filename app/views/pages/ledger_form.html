@@ -1,0 +1,107 @@
+{% extends "layouts/app.html" %}
+{% block content %}
+<div class="form-layout">
+    <section class="card">
+        <div class="card-head">
+            <h2>Formulir Mutasi Kas</h2>
+            <span class="text-muted small-text">
+                Pengeluaran di atas {{ app_config.approval_threshold_idr | idr }} oleh Sekretaris memerlukan persetujuan Ketua Takmir.
+            </span>
+        </div>
+
+        <form method="post" action="/transactions/store" enctype="multipart/form-data" class="stack-form" id="ledgerForm">
+            <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+
+            <div class="form-grid-2">
+                <div class="field">
+                    <label for="tx_type">Jenis Transaksi</label>
+                    <select id="tx_type" name="tx_type" required>
+                        <option value="income" {{ 'selected' if preset_type == 'income' else '' }}>Kas Masuk (Infaq / Donasi)</option>
+                        <option value="expense" {{ 'selected' if preset_type == 'expense' else '' }}>Kas Keluar (Operasional / Penyaluran)</option>
+                        <option value="transfer" {{ 'selected' if preset_type == 'transfer' else '' }}>Transfer Antar Akun (Setor Bank)</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="tx_date">Tanggal Transaksi</label>
+                    <input id="tx_date" name="tx_date" type="date" required value="{{ today_iso }}">
+                </div>
+            </div>
+
+            <div class="form-grid-2">
+                <div class="field" data-role="category-group">
+                    <label for="category_id">Kategori</label>
+                    <select id="category_id" name="category_id">
+                        <option value="">-- Pilih Kategori --</option>
+                        {% for cat in categories %}
+                            <option
+                                value="{{ cat.id }}"
+                                data-tx-type="{{ cat.tx_type }}"
+                                data-default-fund="{{ cat.default_fund_id or 0 }}">
+                                {{ cat.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="fund_id">Kantong Dana</label>
+                    <select id="fund_id" name="fund_id" required>
+                        {% for fund in funds %}
+                            <option value="{{ fund.id }}">
+                                {{ fund.name }} (Saldo: {{ fund.current_balance | idr }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-grid-2">
+                <div class="field">
+                    <label for="account_id" data-role="source-account-label">Akun Kas / Rekening</label>
+                    <select id="account_id" name="account_id" required>
+                        {% for acc in accounts %}
+                            <option value="{{ acc.id }}">
+                                {{ acc.name }} ({{ acc.ledger_balance | idr }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field is-hidden" data-role="target-account-group">
+                    <label for="target_account_id">Akun Tujuan Transfer</label>
+                    <select id="target_account_id" name="target_account_id">
+                        <option value="">-- Pilih Akun Tujuan --</option>
+                        {% for acc in accounts %}
+                            <option value="{{ acc.id }}">{{ acc.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-grid-2">
+                <div class="field">
+                    <label for="amount_idr">Nominal (Rupiah Penuh)</label>
+                    <input id="amount_idr" name="amount_idr" type="text" inputmode="numeric" required placeholder="Contoh: 500000" data-currency-input>
+                    <span class="small-text text-muted" data-role="currency-preview">Rp 0</span>
+                </div>
+
+                <div class="field">
+                    <label for="receipt">Bukti Nota / Struk (Opsional, JPG/PNG/PDF maks 2 MB)</label>
+                    <input id="receipt" name="receipt" type="file" accept=".jpg,.jpeg,.png,.pdf">
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="description">Keterangan Transaksi</label>
+                <input id="description" name="description" type="text" maxlength="255" required placeholder="Contoh: Penerimaan kotak amal shalat Jumat pekan ke-4">
+            </div>
+
+            <div class="form-actions">
+                <a href="/transactions" class="btn btn-ghost">Batal</a>
+                <button type="submit" class="btn btn-primary">Simpan Transaksi</button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

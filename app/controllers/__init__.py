@@ -1,0 +1,1 @@
+"""Paket router Controller FastAPI."""

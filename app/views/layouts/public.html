@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} | KubahKas</title>
+    <link rel="stylesheet" href="/static/css/01_tokens.css">
+    <link rel="stylesheet" href="/static/css/02_reset.css">
+    <link rel="stylesheet" href="/static/css/03_layout.css">
+    <link rel="stylesheet" href="/static/css/04_components.css">
+    <link rel="stylesheet" href="/static/css/05_print.css" media="print">
+</head>
+<body class="public-body">
+    <div class="public-shell">
+        {% include "components/flash_messages.html" %}
+        {% block content %}{% endblock %}
+    </div>
+    <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>

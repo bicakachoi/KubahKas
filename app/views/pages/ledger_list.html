@@ -1,0 +1,176 @@
+{% extends "layouts/app.html" %}
+{% block content %}
+{% set is_chairman = auth_user and auth_user.role == 'chairman' %}
+
+{% if pending_transactions %}
+<section class="card card-warning-outline">
+    <div class="card-head">
+        <h2>Menunggu Persetujuan Ketua Takmir ({{ pending_transactions | length }})</h2>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Tanggal</th>
+                    <th>Nomor</th>
+                    <th>Kantong Dana</th>
+                    <th>Keterangan</th>
+                    <th>Pengaju</th>
+                    <th class="text-right">Nominal</th>
+                    <th class="text-right">Tindakan</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in pending_transactions %}
+                    <tr>
+                        <td class="tabular">{{ p.tx_date }}</td>
+                        <td class="tabular">{{ p.tx_number }}</td>
+                        <td>{{ p.fund_name }}</td>
+                        <td>
+                            {{ p.description }}
+                            {% if p.receipt_path %}
+                                <a class="link-subtle small-text block-text" href="/transactions/receipt?id={{ p.id }}" target="_blank" rel="noopener">Lihat Nota</a>
+                            {% endif %}
+                        </td>
+                        <td>{{ p.created_by_name }}</td>
+                        <td class="text-right tabular text-expense">{{ p.amount_idr | idr }}</td>
+                        <td class="text-right">
+                            {% if is_chairman %}
+                                <div class="inline-actions justify-end">
+                                    <form method="post" action="/transactions/approve">
+                                        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+                                        <input type="hidden" name="tx_id" value="{{ p.id }}">
+                                        <button type="submit" class="btn btn-primary btn-sm">Setujui</button>
+                                    </form>
+                                    <form method="post" action="/transactions/reject" data-confirm="Tolak pengajuan pengeluaran ini?">
+                                        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+                                        <input type="hidden" name="tx_id" value="{{ p.id }}">
+                                        <input type="hidden" name="reason" value="Tidak disetujui Ketua Takmir">
+                                        <button type="submit" class="btn btn-danger btn-sm">Tolak</button>
+                                    </form>
+                                </div>
+                            {% else %}
+                                <span class="text-muted small-text">Menunggu Ketua Takmir</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
+<section class="card">
+    <form method="get" action="/transactions" class="filter-bar">
+        <div class="field">
+            <label for="f_type">Jenis</label>
+            <select id="f_type" name="tx_type">
+                <option value="">Semua</option>
+                <option value="income" {{ 'selected' if filters.tx_type == 'income' else '' }}>Kas Masuk</option>
+                <option value="expense" {{ 'selected' if filters.tx_type == 'expense' else '' }}>Kas Keluar</option>
+                <option value="transfer" {{ 'selected' if filters.tx_type == 'transfer' else '' }}>Transfer Akun</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="f_fund">Kantong Dana</label>
+            <select id="f_fund" name="fund_id">
+                <option value="0">Semua Kantong</option>
+                {% for f in funds %}
+                    <option value="{{ f.id }}" {{ 'selected' if filters.fund_id == f.id else '' }}>{{ f.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="f_status">Status</label>
+            <select id="f_status" name="status">
+                <option value="">Semua Status</option>
+                <option value="posted" {{ 'selected' if filters.status == 'posted' else '' }}>Terposting</option>
+                <option value="pending_approval" {{ 'selected' if filters.status == 'pending_approval' else '' }}>Menunggu Takmir</option>
+                <option value="reversed" {{ 'selected' if filters.status == 'reversed' else '' }}>Dibalik</option>
+                <option value="rejected" {{ 'selected' if filters.status == 'rejected' else '' }}>Ditolak</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="f_from">Dari Tanggal</label>
+            <input id="f_from" name="date_from" type="date" value="{{ filters.date_from }}">
+        </div>
+
+        <div class="field">
+            <label for="f_to">Sampai Tanggal</label>
+            <input id="f_to" name="date_to" type="date" value="{{ filters.date_to }}">
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-secondary">Terapkan</button>
+            <a href="/transactions" class="btn btn-ghost">Reset</a>
+        </div>
+    </form>
+
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Tanggal</th>
+                    <th>Nomor</th>
+                    <th>Kantong &amp; Akun</th>
+                    <th>Kategori &amp; Keterangan</th>
+                    <th>Status</th>
+                    <th class="text-right">Nominal</th>
+                    <th class="text-right">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if not transactions %}
+                    <tr><td colspan="7" class="empty-cell">Tidak ada transaksi pada filter ini.</td></tr>
+                {% else %}
+                    {% for tx in transactions %}
+                        <tr>
+                            <td class="tabular">{{ tx.tx_date }}</td>
+                            <td class="tabular">
+                                <strong>{{ tx.tx_number }}</strong>
+                                <span class="text-muted small-text block-text">{{ tx.created_by_name }}</span>
+                            </td>
+                            <td>
+                                <strong>{{ tx.fund_name }}</strong>
+                                <span class="text-muted small-text block-text">
+                                    {{ tx.account_name }}{% if tx.target_account_name %} -> {{ tx.target_account_name }}{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="small-text text-muted block-text">{{ tx.category_name or 'Transfer Antar Akun' }}</span>
+                                <span>{{ tx.description }}</span>
+                                {% if tx.receipt_path %}
+                                    <a class="link-subtle small-text block-text" href="/transactions/receipt?id={{ tx.id }}" target="_blank" rel="noopener">Lihat Bukti Nota</a>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% set tx_status = tx.status %}
+                                {% include "components/status_badge.html" %}
+                            </td>
+                            <td class="text-right tabular {{ 'text-income' if tx.tx_type == 'income' else ('text-expense' if tx.tx_type == 'expense' else '') }}">
+                                {{ '-' if tx.tx_type == 'expense' else ('+' if tx.tx_type == 'income' else '') }}{{ tx.amount_idr | idr }}
+                            </td>
+                            <td class="text-right">
+                                {% if tx.status == 'posted' and tx.reversal_of_id is none %}
+                                    <form method="post" action="/transactions/reverse" data-confirm="Buat entri pembalik untuk mengoreksi transaksi {{ tx.tx_number }}?">
+                                        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+                                        <input type="hidden" name="tx_id" value="{{ tx.id }}">
+                                        <input type="hidden" name="reason" value="Koreksi pencatatan buku besar">
+                                        <button type="submit" class="btn btn-ghost btn-sm">Balikkan</button>
+                                    </form>
+                                {% else %}
+                                    <span class="text-muted small-text">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

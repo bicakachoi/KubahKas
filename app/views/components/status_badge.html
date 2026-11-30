@@ -1,0 +1,8 @@
+{% set status_map = {
+    'posted': ('Terposting', 'badge-success'),
+    'pending_approval': ('Menunggu Takmir', 'badge-warning'),
+    'reversed': ('Dibalik', 'badge-muted'),
+    'rejected': ('Ditolak', 'badge-danger')
+} %}
+{% set info = status_map.get(tx_status, (tx_status, 'badge-muted')) %}
+<span class="badge {{ info[1] }}">{{ info[0] }}</span>

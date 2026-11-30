@@ -1,0 +1,130 @@
+{% extends "layouts/app.html" %}
+{% block content %}
+<section class="card no-print">
+    <form method="get" action="/reports" class="inline-filter-form">
+        <div class="field">
+            <label for="r_from">Dari Tanggal</label>
+            <input id="r_from" name="date_from" type="date" value="{{ bulletin.date_from }}">
+        </div>
+        <div class="field">
+            <label for="r_to">Sampai Tanggal</label>
+            <input id="r_to" name="date_to" type="date" value="{{ bulletin.date_to }}">
+        </div>
+        <button type="submit" class="btn btn-secondary">Tampilkan</button>
+        <button type="button" class="btn btn-primary" id="printReportBtn">Cetak Laporan Jumat</button>
+        <a class="btn btn-ghost" href="/reports/csv?date_from={{ bulletin.date_from }}&amp;date_to={{ bulletin.date_to }}">Unduh CSV</a>
+    </form>
+</section>
+
+<article class="card print-sheet">
+    <header class="print-header">
+        <h2>LAPORAN KEUANGAN PEKANAN MASJID</h2>
+        <p>{{ app_config.mosque_name }} · {{ app_config.mosque_address }}</p>
+        <p class="tabular">Periode: {{ bulletin.date_from }} s.d. {{ bulletin.date_to }}</p>
+    </header>
+
+    <div class="kpi-grid print-kpi">
+        <div class="kpi-card-plain">
+            <span>Total Pemasukan</span>
+            <strong class="tabular text-income">{{ bulletin.total_income | idr }}</strong>
+        </div>
+        <div class="kpi-card-plain">
+            <span>Total Pengeluaran</span>
+            <strong class="tabular text-expense">{{ bulletin.total_expense | idr }}</strong>
+        </div>
+        <div class="kpi-card-plain">
+            <span>Surplus / Defisit Pekan</span>
+            <strong class="tabular">{{ bulletin.net_weekly | idr }}</strong>
+        </div>
+        <div class="kpi-card-plain">
+            <span>Total Saldo Kas Masjid</span>
+            <strong class="tabular">{{ bulletin.total_balance | idr }}</strong>
+        </div>
+    </div>
+
+    <div class="two-col-grid print-cols">
+        <section>
+            <h3>Rincian Pemasukan</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Uraian</th>
+                        <th class="text-right">Nominal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if not bulletin.incomes %}
+                        <tr><td colspan="3" class="empty-cell">Tidak ada pemasukan.</td></tr>
+                    {% else %}
+                        {% for item in bulletin.incomes %}
+                            <tr>
+                                <td class="tabular">{{ item.tx_date }}</td>
+                                <td>{{ item.description }}</td>
+                                <td class="text-right tabular">{{ item.amount_idr | idr }}</td>
+                            </tr>
+                        {% endfor %}
+                    {% endif %}
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <h3>Rincian Pengeluaran</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Uraian</th>
+                        <th class="text-right">Nominal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if not bulletin.expenses %}
+                        <tr><td colspan="3" class="empty-cell">Tidak ada pengeluaran.</td></tr>
+                    {% else %}
+                        {% for item in bulletin.expenses %}
+                            <tr>
+                                <td class="tabular">{{ item.tx_date }}</td>
+                                <td>{{ item.description }}</td>
+                                <td class="text-right tabular">{{ item.amount_idr | idr }}</td>
+                            </tr>
+                        {% endfor %}
+                    {% endif %}
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+    <section class="print-funds">
+        <h3>Posisi Saldo Akhir per Kantong Dana</h3>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Kantong Dana</th>
+                    <th class="text-right">Saldo Akhir</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fund in bulletin.funds %}
+                    <tr>
+                        <td>{{ fund.name }}</td>
+                        <td class="text-right tabular"><strong>{{ fund.current_balance | idr }}</strong></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <footer class="print-signatures">
+        <div>
+            <span>Mengetahui,</span>
+            <strong>Ketua Takmir</strong>
+        </div>
+        <div>
+            <span>Disusun oleh,</span>
+            <strong>Sekretaris</strong>
+        </div>
+    </footer>
+</article>
+{% endblock %}

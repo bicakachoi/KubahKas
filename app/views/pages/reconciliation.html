@@ -1,0 +1,162 @@
+{% extends "layouts/app.html" %}
+{% block content %}
+{% set is_chairman = auth_user and auth_user.role == 'chairman' %}
+{% set period_ym = preview.period_ym %}
+{% set system_total = preview.system_cash + preview.system_bank_qris %}
+
+<section class="card">
+    <form method="get" action="/calculations" class="inline-filter-form">
+        <div class="field">
+            <label for="period">Pilih Periode Bulan</label>
+            <input id="period" name="period" type="month" value="{{ period_ym }}">
+        </div>
+        <button type="submit" class="btn btn-secondary">Muat Kalkulasi</button>
+        {% if preview.is_locked %}
+            <span class="badge badge-success">Periode Terkunci</span>
+        {% else %}
+            <span class="badge badge-warning">Periode Terbuka</span>
+        {% endif %}
+    </form>
+</section>
+
+<section class="card">
+    <div class="card-head">
+        <h2>Kalkulasi Mutasi per Kantong Dana ({{ period_ym }})</h2>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Kantong Dana</th>
+                    <th class="text-right">Saldo Awal</th>
+                    <th class="text-right">Total Masuk</th>
+                    <th class="text-right">Total Keluar</th>
+                    <th class="text-right">Saldo Akhir</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in preview.summaries %}
+                    <tr>
+                        <td><strong>{{ row.fund_name }}</strong></td>
+                        <td class="text-right tabular">{{ row.opening_balance | idr }}</td>
+                        <td class="text-right tabular text-income">{{ row.total_in | idr }}</td>
+                        <td class="text-right tabular text-expense">{{ row.total_out | idr }}</td>
+                        <td class="text-right tabular"><strong>{{ row.closing_balance | idr }}</strong></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="two-col-grid">
+    <section class="card">
+        <div class="card-head">
+            <h2>Kalkulator Hitung Fisik Brankas</h2>
+            <span class="text-muted small-text">Bantu hitung cepat uang kertas</span>
+        </div>
+        <div class="denom-grid" id="denomCalculator">
+            {% for denom in [100000, 50000, 20000, 10000, 5000, 2000, 1000] %}
+                <div class="denom-row">
+                    <label for="denom_{{ denom }}" class="tabular">{{ denom | idr }}</label>
+                    <input id="denom_{{ denom }}" type="number" min="0" value="0" data-denom="{{ denom }}" class="denom-input">
+                </div>
+            {% endfor %}
+        </div>
+        <div class="calc-total-bar">
+            <span>Total Hitungan Fisik:</span>
+            <strong class="tabular" id="denomTotalOutput">Rp 0</strong>
+            <button type="button" class="btn btn-secondary btn-sm" id="applyDenomBtn">Isikan ke Rekonsiliasi</button>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-head">
+            <h2>Rekonsiliasi &amp; Penguncian Tutup Buku</h2>
+        </div>
+        <div class="reconcile-summary">
+            <div class="summary-pair">
+                <span>Saldo Tunai Sistem</span>
+                <strong class="tabular">{{ preview.system_cash | idr }}</strong>
+            </div>
+            <div class="summary-pair">
+                <span>Saldo Bank &amp; QRIS Sistem</span>
+                <strong class="tabular">{{ preview.system_bank_qris | idr }}</strong>
+            </div>
+            <div class="summary-pair summary-total">
+                <span>Total Sistem</span>
+                <strong class="tabular" id="systemTotalValue" data-value="{{ system_total }}">{{ system_total | idr }}</strong>
+            </div>
+        </div>
+
+        {% if not preview.is_locked and is_chairman %}
+            <form method="post" action="/calculations/lock" class="stack-form">
+                <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+                <input type="hidden" name="period_ym" value="{{ period_ym }}">
+
+                <div class="field">
+                    <label for="physical_cash_counted">Hasil Hitung Uang Fisik Brankas (IDR)</label>
+                    <input id="physical_cash_counted" name="physical_cash_counted" type="number" min="0" required value="{{ preview.system_cash }}">
+                </div>
+
+                <div class="field">
+                    <label for="bank_statement_balance">Saldo Rekening Bank &amp; QRIS Aktual (IDR)</label>
+                    <input id="bank_statement_balance" name="bank_statement_balance" type="number" min="0" required value="{{ preview.system_bank_qris }}">
+                </div>
+
+                <div class="summary-pair">
+                    <span>Perkiraan Selisih (Aktual - Sistem)</span>
+                    <strong class="tabular" id="reconcileDiffPreview">Rp 0</strong>
+                </div>
+
+                <div class="field">
+                    <label for="notes">Catatan Penutup (Opsional)</label>
+                    <input id="notes" name="notes" type="text" maxlength="255" placeholder="Contoh: Rekonsiliasi akhir bulan cocok">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full" data-confirm="Kunci periode {{ period_ym }}? Transaksi di bulan ini tidak dapat diubah lagi.">
+                    Kunci Periode Tutup Buku
+                </button>
+            </form>
+        {% elif preview.is_locked %}
+            <p class="text-muted">Periode {{ period_ym }} sudah dikunci. Mutasi pada bulan ini tertutup.</p>
+        {% else %}
+            <p class="text-muted">Penguncian periode tutup buku dilakukan oleh akun Ketua Takmir.</p>
+        {% endif %}
+    </section>
+</div>
+
+<section class="card">
+    <div class="card-head">
+        <h2>Log Audit Aktivitas Terbaru</h2>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Waktu</th>
+                    <th>Pelaku</th>
+                    <th>Aksi</th>
+                    <th>Entitas</th>
+                    <th>IP</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if not audit_logs %}
+                    <tr><td colspan="5" class="empty-cell">Belum ada catatan audit.</td></tr>
+                {% else %}
+                    {% for log in audit_logs %}
+                        <tr>
+                            <td class="tabular">{{ log.created_at }}</td>
+                            <td>{{ log.actor_name or 'Sistem' }}</td>
+                            <td><code>{{ log.action }}</code></td>
+                            <td class="tabular">{{ log.entity_table }} #{{ log.entity_id }}</td>
+                            <td class="tabular">{{ log.ip_address }}</td>
+                        </tr>
+                    {% endfor %}
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

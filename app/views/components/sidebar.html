@@ -1,0 +1,30 @@
+<aside class="sidebar no-print">
+    <div class="brand-block">
+        <span class="brand-mark">KK</span>
+        <div>
+            <strong class="brand-name">KubahKas</strong>
+            <span class="brand-tag">Keuangan Masjid</span>
+        </div>
+    </div>
+
+    <nav class="nav-list" aria-label="Menu utama">
+        <a class="nav-link {{ 'is-active' if active_menu == 'dashboard' else '' }}" href="/">Ringkasan</a>
+        <a class="nav-link {{ 'is-active' if active_menu == 'ledger' else '' }}" href="/transactions">Catatan Keuangan</a>
+        <a class="nav-link {{ 'is-active' if active_menu == 'ledger_new' else '' }}" href="/transactions/new">Input Transaksi</a>
+        <a class="nav-link {{ 'is-active' if active_menu == 'calculations' else '' }}" href="/calculations">Kalkulasi &amp; Tutup Buku</a>
+        <a class="nav-link {{ 'is-active' if active_menu == 'reports' else '' }}" href="/reports">Keluaran Laporan</a>
+    </nav>
+
+    <div class="sidebar-footer">
+        {% if auth_user %}
+            <div class="user-card">
+                <strong class="user-name">{{ auth_user.full_name }}</strong>
+                <span class="user-role">{{ 'Ketua Takmir' if auth_user.role == 'chairman' else 'Sekretaris' }}</span>
+            </div>
+            <form method="post" action="/logout">
+                <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+                <button type="submit" class="btn btn-ghost btn-full">Keluar</button>
+            </form>
+        {% endif %}
+    </div>
+</aside>

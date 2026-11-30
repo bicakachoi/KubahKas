@@ -1,0 +1,52 @@
+{% extends "layouts/public.html" %}
+{% block content %}
+<main class="public-board">
+    <header class="board-header">
+        <div>
+            <span class="badge badge-success">Transparansi Publik Jamaah</span>
+            <h1>{{ app_config.mosque_name }}</h1>
+            <p class="text-muted">{{ app_config.mosque_address }}</p>
+        </div>
+        <a class="btn btn-secondary no-print" href="/login">Masuk Pengurus</a>
+    </header>
+
+    <div class="kpi-grid">
+        <article class="card kpi-card">
+            <span class="kpi-label">Total Saldo Kas Masjid</span>
+            <strong class="kpi-value tabular">{{ board.total_balance | idr }}</strong>
+        </article>
+        <article class="card kpi-card">
+            <span class="kpi-label">Pemasukan Pekan Ini</span>
+            <strong class="kpi-value tabular text-income">{{ board.weekly_income | idr }}</strong>
+        </article>
+        <article class="card kpi-card">
+            <span class="kpi-label">Pengeluaran Pekan Ini</span>
+            <strong class="kpi-value tabular text-expense">{{ board.weekly_expense | idr }}</strong>
+        </article>
+    </div>
+
+    <section class="card">
+        <div class="card-head">
+            <h2>Alokasi Saldo Kantong Dana</h2>
+            <span class="text-muted small-text tabular">Pekan {{ board.week_start }} s.d. {{ board.week_end }}</span>
+        </div>
+        <div class="fund-list">
+            {% for fund in board.funds %}
+                <div class="fund-row">
+                    <div class="fund-info">
+                        <strong>{{ fund.name }}</strong>
+                        <span class="text-muted small-text">{{ fund.description or '' }}</span>
+                        {% if fund.progress_percent is not none %}
+                            <div class="progress-wrap">
+                                <progress class="fund-progress" value="{{ fund.progress_percent }}" max="100"></progress>
+                                <span class="small-text tabular">{{ fund.progress_percent }}% tercapai dari target {{ fund.target_amount | idr }}</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <strong class="fund-amount tabular">{{ fund.current_balance | idr }}</strong>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</main>
+{% endblock %}

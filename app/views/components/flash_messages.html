@@ -1,0 +1,9 @@
+{% if flashes %}
+<div class="flash-stack no-print">
+    {% for level, message in flashes.items() %}
+        <div class="alert {{ 'alert-error' if level == 'error' else 'alert-success' }}" role="status">
+            {{ message }}
+        </div>
+    {% endfor %}
+</div>
+{% endif %}

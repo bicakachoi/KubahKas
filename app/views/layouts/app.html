@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} | KubahKas</title>
+    <link rel="stylesheet" href="/static/css/01_tokens.css">
+    <link rel="stylesheet" href="/static/css/02_reset.css">
+    <link rel="stylesheet" href="/static/css/03_layout.css">
+    <link rel="stylesheet" href="/static/css/04_components.css">
+    <link rel="stylesheet" href="/static/css/05_print.css" media="print">
+</head>
+<body class="app-body">
+    <div class="app-shell">
+        {% include "components/sidebar.html" %}
+        <main class="main-content">
+            <header class="page-header no-print">
+                <div>
+                    <h1 class="page-title">{{ page_title }}</h1>
+                    <p class="page-subtitle">{{ app_config.mosque_name }}</p>
+                </div>
+                <div class="header-actions">
+                    <a class="btn btn-secondary" href="/transparansi" target="_blank" rel="noopener">Papan Jamaah</a>
+                    <a class="btn btn-primary" href="/transactions/new">+ Catat Transaksi</a>
+                </div>
+            </header>
+
+            {% include "components/flash_messages.html" %}
+
+            <section class="page-body">
+                {% block content %}{% endblock %}
+            </section>
+        </main>
+    </div>
+    <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>
