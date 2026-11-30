@@ -9,9 +9,9 @@ from typing import Any
 
 from app.config.settings import Settings
 from app.core.database import Database
-from app.models.account_model import AccountModel
-from app.models.period_lock_model import PeriodLockModel
-from app.models.transaction_model import TransactionModel
+from app.repositories.account_model import AccountModel
+from app.repositories.period_lock_model import PeriodLockModel
+from app.repositories.transaction_model import TransactionModel
 from app.schemas.transaction import TransactionInput
 from app.services.audit_service import AuditService
 from app.services.fund_calculator_service import DomainError, FundCalculatorService

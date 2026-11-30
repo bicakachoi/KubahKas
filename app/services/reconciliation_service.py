@@ -6,8 +6,8 @@ import calendar
 from typing import Any
 
 from app.core.database import Database
-from app.models.account_model import AccountModel
-from app.models.period_lock_model import PeriodLockModel
+from app.repositories.account_model import AccountModel
+from app.repositories.period_lock_model import PeriodLockModel
 from app.schemas.reconciliation import PeriodLockInput
 from app.services.audit_service import AuditService
 from app.services.fund_calculator_service import DomainError

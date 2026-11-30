@@ -6,8 +6,8 @@ import csv
 import io
 from typing import Any
 
-from app.models.report_model import ReportModel
-from app.models.transaction_model import TransactionModel
+from app.repositories.report_model import ReportModel
+from app.repositories.transaction_model import TransactionModel
 from app.services.fund_calculator_service import FundCalculatorService
 
 

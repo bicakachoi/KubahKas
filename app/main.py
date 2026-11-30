@@ -32,7 +32,7 @@ def create_app() -> FastAPI:
         https_only=settings.app_env == "production",
     )
 
-    app.mount("/static", StaticFiles(directory=str(settings.static_dir)), name="static")
+    app.mount("/public", StaticFiles(directory=str(settings.static_dir)), name="public")
 
     @app.exception_handler(AuthRedirectException)
     async def handle_auth_redirect(_request: Request, exc: AuthRedirectException) -> RedirectResponse:

@@ -49,7 +49,7 @@ def run_migration() -> None:
             )
             cursor.execute(f"USE `{db_name}`")
 
-            schema_files = sorted((ROOT_DIR / "database" / "schema").glob("*.sql"))
+            schema_files = sorted(settings.models_schema_dir.glob("*.sql"))
             for file_path in schema_files:
                 for stmt in _split_sql_statements(file_path.read_text(encoding="utf-8")):
                     cursor.execute(stmt)

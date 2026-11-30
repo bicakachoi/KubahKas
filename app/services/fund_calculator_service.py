@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.models.account_model import AccountModel
-from app.models.fund_model import FundModel
+from app.repositories.account_model import AccountModel
+from app.repositories.fund_model import FundModel
 
 
 class DomainError(RuntimeError):

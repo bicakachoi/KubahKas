@@ -12,14 +12,14 @@ from app.core.database import Database
 from app.core.flash import consume_flashes
 from app.core.security import get_csrf_token, verify_csrf_token
 from app.core.sql_loader import SqlLoader
-from app.models.account_model import AccountModel
-from app.models.audit_model import AuditModel
-from app.models.category_model import CategoryModel
-from app.models.fund_model import FundModel
-from app.models.period_lock_model import PeriodLockModel
-from app.models.report_model import ReportModel
-from app.models.transaction_model import TransactionModel
-from app.models.user_model import UserModel
+from app.repositories.account_model import AccountModel
+from app.repositories.audit_model import AuditModel
+from app.repositories.category_model import CategoryModel
+from app.repositories.fund_model import FundModel
+from app.repositories.period_lock_model import PeriodLockModel
+from app.repositories.report_model import ReportModel
+from app.repositories.transaction_model import TransactionModel
+from app.repositories.user_model import UserModel
 from app.services.audit_service import AuditService
 from app.services.fund_calculator_service import FundCalculatorService
 from app.services.ledger_service import LedgerService

@@ -33,16 +33,20 @@ class Settings(BaseSettings):
     db_pass: str = ""
 
     @property
+    def models_schema_dir(self) -> Path:
+        return BASE_DIR / "model"
+
+    @property
     def queries_dir(self) -> Path:
         return BASE_DIR / "database" / "queries"
 
     @property
     def views_dir(self) -> Path:
-        return BASE_DIR / "app" / "views"
+        return BASE_DIR / "view"
 
     @property
     def static_dir(self) -> Path:
-        return BASE_DIR / "app" / "static"
+        return BASE_DIR / "public"
 
     @property
     def receipt_storage_path(self) -> Path:
@@ -51,6 +55,10 @@ class Settings(BaseSettings):
     @property
     def log_storage_path(self) -> Path:
         return BASE_DIR / "storage" / "logs"
+
+    @property
+    def assets_storage_path(self) -> Path:
+        return BASE_DIR / "storage" / "assets"
 
 
 @lru_cache(maxsize=1)

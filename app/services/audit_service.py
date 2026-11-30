@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.models.audit_model import AuditModel
+from app.repositories.audit_model import AuditModel
 
 
 class AuditService:

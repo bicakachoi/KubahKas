@@ -21,7 +21,7 @@ from app.core.templates import templates
 router = APIRouter()
 
 
-@router.get("/login", response_class=HTMLResponse)
+@router.get("/login", response_class=HTMLResponse, response_model=None)
 def show_login(
     request: Request,
     user: dict[str, Any] | None = Depends(get_current_user),
