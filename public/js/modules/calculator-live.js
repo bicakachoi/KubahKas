@@ -160,4 +160,100 @@ export function initCalculatorLive() {
 
         periodInput.addEventListener('change', () => periodForm.submit());
     }
+
+    // Scalable Paginated Audit Log Manager
+    const auditWidget = document.querySelector('[data-audit-widget]');
+    if (auditWidget) {
+        const searchInput = auditWidget.querySelector('[data-audit-search]');
+        const catBtns = auditWidget.querySelectorAll('[data-audit-cat]');
+        const tbody = auditWidget.querySelector('[data-audit-tbody]');
+        const totalBadge = auditWidget.querySelector('[data-audit-total-badge]');
+        const pageInfo = auditWidget.querySelector('[data-audit-page-info]');
+        const prevBtn = auditWidget.querySelector('[data-audit-prev]');
+        const nextBtn = auditWidget.querySelector('[data-audit-next]');
+
+        let state = {
+            q: '',
+            category: '',
+            page: 1,
+            totalPages: Number(auditWidget.dataset.auditPages || 1),
+        };
+        let debounceTimer = null;
+
+        const escapeHtml = (str) => String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+
+        const fetchAuditPage = async () => {
+            const params = new URLSearchParams({
+                q: state.q,
+                category: state.category,
+                page: String(state.page),
+                per_page: '15',
+            });
+            try {
+                const res = await fetch(`/calculations/audit-logs?${params.toString()}`, {
+                    headers: { Accept: 'application/json' },
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                state.page = data.page;
+                state.totalPages = data.total_pages;
+
+                if (totalBadge) totalBadge.textContent = `${data.total} EVENTS`;
+                if (pageInfo) pageInfo.textContent = `PAGE ${data.page} / ${data.total_pages}`;
+                if (prevBtn) prevBtn.disabled = data.page <= 1;
+                if (nextBtn) nextBtn.disabled = data.page >= data.total_pages;
+
+                if (tbody) {
+                    if (!data.items.length) {
+                        tbody.innerHTML = '<tr><td colspan="5" class="text-muted" style="text-align: center; padding: 1.25rem;">Tidak ada catatan audit yang cocok.</td></tr>';
+                    } else {
+                        tbody.innerHTML = data.items.map((log) => `
+                            <tr>
+                                <td class="mono tabular-nums">${escapeHtml(log.created_at)}</td>
+                                <td>${escapeHtml(log.actor_name || 'Sistem')}</td>
+                                <td><span class="badge badge-neutral">${escapeHtml(log.action)}</span></td>
+                                <td class="mono tabular-nums">${escapeHtml(log.entity_table)} #${escapeHtml(log.entity_id)}</td>
+                                <td class="mono tabular-nums">${escapeHtml(log.ip_address)}</td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+            } catch {}
+        };
+
+        searchInput?.addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                state.q = searchInput.value.trim();
+                state.page = 1;
+                fetchAuditPage();
+            }, 250);
+        });
+
+        for (const btn of catBtns) {
+            btn.addEventListener('click', () => {
+                for (const b of catBtns) b.classList.toggle('is-active', b === btn);
+                state.category = btn.dataset.auditCat || '';
+                state.page = 1;
+                fetchAuditPage();
+            });
+        }
+
+        prevBtn?.addEventListener('click', () => {
+            if (state.page > 1) {
+                state.page -= 1;
+                fetchAuditPage();
+            }
+        });
+
+        nextBtn?.addEventListener('click', () => {
+            if (state.page < state.totalPages) {
+                state.page += 1;
+                fetchAuditPage();
+            }
+        });
+    }
 }

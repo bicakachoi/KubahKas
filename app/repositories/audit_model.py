@@ -42,3 +42,38 @@ class AuditModel:
             self._sql.load("audit/list_recent"),
             {"limit_rows": max(1, min(200, int(limit)))},
         )
+
+    def list_paginated(
+        self,
+        q: str = "",
+        category: str = "",
+        limit: int = 15,
+        offset: int = 0,
+    ) -> list[dict[str, Any]]:
+        clean_q = q.strip()
+        clean_cat = category.strip()
+        return self._db.fetch_all(
+            self._sql.load("audit/list_paginated"),
+            {
+                "all_q": 1 if clean_q == "" else 0,
+                "q_like": f"%{clean_q}%",
+                "all_cat": 1 if clean_cat == "" else 0,
+                "cat_like": f"{clean_cat}%",
+                "limit_rows": max(1, min(100, int(limit))),
+                "offset_rows": max(0, int(offset)),
+            },
+        )
+
+    def count_filtered(self, q: str = "", category: str = "") -> int:
+        clean_q = q.strip()
+        clean_cat = category.strip()
+        row = self._db.fetch_one(
+            self._sql.load("audit/count_filtered"),
+            {
+                "all_q": 1 if clean_q == "" else 0,
+                "q_like": f"%{clean_q}%",
+                "all_cat": 1 if clean_cat == "" else 0,
+                "cat_like": f"{clean_cat}%",
+            },
+        )
+        return int(row["cnt"]) if row else 0

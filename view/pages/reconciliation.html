@@ -151,10 +151,21 @@
         </div>
     </section>
 
-    <section class="card">
-        <div class="card-header">
-            <h2 class="card-title">Log Audit Aktivitas</h2>
-            <span class="card-tag">SECURITY AUDIT TRAIL</span>
+    <section class="card reticle-frame" data-motif="seal" data-audit-widget data-audit-total="{{ audit_meta.total if audit_meta else 0 }}" data-audit-pages="{{ audit_meta.total_pages if audit_meta else 1 }}">
+        <div class="card-header" style="flex-wrap: wrap;">
+            <div class="inline-actions">
+                <h2 class="card-title">Log Audit Aktivitas</h2>
+                <span class="section-index-pill" data-audit-total-badge>{{ audit_meta.total if audit_meta else (audit_logs | length) }} EVENTS</span>
+            </div>
+            <div class="inline-actions" style="flex-wrap: wrap;">
+                <input type="search" class="form-input" style="width: min(220px, 100%); padding: 0.34rem 0.65rem;" data-audit-search placeholder="Cari aksi / pelaku / IP..." aria-label="Cari log audit">
+                <div class="segmented-group" role="group" aria-label="Filter Kategori Audit">
+                    <button type="button" class="seg-btn is-active" data-audit-cat="">ALL</button>
+                    <button type="button" class="seg-btn" data-audit-cat="tx_">TX</button>
+                    <button type="button" class="seg-btn" data-audit-cat="period_">PERIOD</button>
+                    <button type="button" class="seg-btn" data-audit-cat="auth_">AUTH</button>
+                </div>
+            </div>
         </div>
         <div class="table-wrap">
             <table class="data-table">
@@ -167,7 +178,7 @@
                         <th>IP</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody data-audit-tbody>
                     {% if not audit_logs %}
                         <tr><td colspan="5" class="text-muted" style="text-align: center; padding: 1.25rem;">Belum ada catatan audit.</td></tr>
                     {% else %}
@@ -183,6 +194,13 @@
                     {% endif %}
                 </tbody>
             </table>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-top: 0.9rem; flex-wrap: wrap;">
+            <span class="mono card-tag" data-audit-page-info>PAGE {{ audit_meta.page if audit_meta else 1 }} / {{ audit_meta.total_pages if audit_meta else 1 }}</span>
+            <div class="inline-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-audit-prev disabled>&larr; Prev</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-audit-next {{ 'disabled' if not audit_meta or audit_meta.total_pages <= 1 else '' }}>Next &rarr;</button>
+            </div>
         </div>
     </section>
 </div>

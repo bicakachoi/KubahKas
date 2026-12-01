@@ -3,7 +3,7 @@ import { initI18nEngine } from './core/i18nEngine.js';
 import { smoothScroller } from './core/smoothScroller.js?v=20261205';
 import { initVectorMotifs } from './core/vectorMotifs.js';
 import { initLedgerForm } from './modules/ledger-form.js?v=20261208';
-import { initCalculatorLive } from './modules/calculator-live.js?v=20261212';
+import { initCalculatorLive } from './modules/calculator-live.js?v=20261223';
 import { initReportExport } from './modules/report-export.js?v=20261213';
 import { initCommandPalette } from './modules/commandPalette.js?v=20261205';
 import { initLedgerSearch } from './modules/ledgerSearch.js?v=20261209';

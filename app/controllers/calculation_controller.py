@@ -8,7 +8,7 @@ from typing import Any
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, Form, Query, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from pydantic import ValidationError
 
 from app.core.dependencies import (
@@ -38,15 +38,33 @@ def calculations_page(
 ) -> HTMLResponse:
     period_ym = period.strip() if _PERIOD_RE.match(period.strip()) else date.today().strftime("%Y-%m")
     preview = container.reconciliation_service.preview_period(period_ym)
+    audit_page = container.audit_service.paginate(page=1, per_page=15)
 
     ctx = build_view_context(request, "Kalkulasi & Tutup Buku", active_menu="calculations", auth_user=user)
     ctx.update(
         {
             "preview": preview,
-            "audit_logs": container.audit_service.recent(25),
+            "audit_logs": audit_page["items"],
+            "audit_meta": audit_page,
         }
     )
     return templates.TemplateResponse(request, "pages/reconciliation.html", ctx)
+
+
+@router.get("/audit-logs", response_class=JSONResponse)
+def audit_logs_api(
+    q: str = Query(""),
+    category: str = Query(""),
+    page: int = Query(1, ge=1),
+    per_page: int = Query(15, ge=5, le=50),
+    _user: dict[str, Any] = Depends(require_auth),
+    container: AppContainer = Depends(get_container),
+) -> JSONResponse:
+    data = container.audit_service.paginate(q=q, category=category, page=page, per_page=per_page)
+    for row in data["items"]:
+        if row.get("created_at") is not None:
+            row["created_at"] = str(row["created_at"])
+    return JSONResponse(data)
 
 
 @router.post("/lock", dependencies=[Depends(verify_csrf)])
