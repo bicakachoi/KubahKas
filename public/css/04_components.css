@@ -1265,7 +1265,6 @@ body.kiosk-active .public-shell {
     align-items: flex-start;
     justify-content: space-between;
     gap: 1.5rem;
-    flex-wrap: wrap;
     padding-bottom: 1.15rem;
     border-bottom: 2px solid var(--text-primary);
     margin-bottom: 1.5rem;
@@ -1275,7 +1274,8 @@ body.kiosk-active .public-shell {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    max-width: 560px;
+    flex: 1;
+    min-width: 0;
 }
 
 .official-kop-org {
@@ -1301,6 +1301,7 @@ body.kiosk-active .public-shell {
     line-height: 1.55;
     text-align: right;
     color: var(--text-secondary);
+    flex-shrink: 0;
 }
 
 .official-doc-control-id {
@@ -1332,9 +1333,10 @@ body.kiosk-active .public-shell {
 }
 
 .official-doc .table-wrap {
-    border: 1px solid var(--border-hairline);
+    border: 0;
     border-radius: 0;
     background: transparent;
+    overflow: visible;
 }
 
 .official-doc .data-table th {
@@ -1343,6 +1345,7 @@ body.kiosk-active .public-shell {
     padding: 0.58rem 0.85rem;
     font-size: 0.74rem;
     color: var(--text-primary);
+    white-space: normal;
 }
 
 .official-doc .data-table td {
@@ -1366,10 +1369,13 @@ body.kiosk-active .public-shell {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 2rem;
-    margin-top: 1.5rem;
+    margin-top: 2rem;
 }
 
 @media (max-width: 720px) {
+    .official-kop {
+        flex-direction: column;
+    }
     .official-doc-control {
         text-align: left;
     }
@@ -1381,7 +1387,7 @@ body.kiosk-active .public-shell {
 .official-sign-role {
     font-size: 0.82rem;
     color: var(--text-muted);
-    margin-bottom: 2.75rem;
+    margin-bottom: 3.5rem;
 }
 
 .official-sign-name {

@@ -65,9 +65,19 @@
     }
 
     .official-kop {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        justify-content: space-between !important;
+        align-items: flex-start !important;
         padding-bottom: 10pt !important;
         margin-bottom: 14pt !important;
         border-bottom: 1.5pt solid #111827 !important;
+    }
+
+    .official-doc-control {
+        text-align: right !important;
+        flex-shrink: 0 !important;
     }
 
     .official-letter-note {
@@ -87,15 +97,17 @@
     }
 
     .table-wrap {
-        border: 0.75pt solid #D1D5DB !important;
+        border: 0 !important;
         border-radius: 0 !important;
+        overflow: visible !important;
     }
 
     .data-table th,
     .data-table td {
         border: 0.75pt solid #D1D5DB !important;
         padding: 5.5pt 8pt !important;
-        font-size: 8.8pt !important;
+        font-size: 8.5pt !important;
+        white-space: normal !important;
     }
 
     .data-table th {
@@ -119,12 +131,12 @@
     .official-sign-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
         gap: 14pt !important;
-        margin-top: 12pt !important;
+        margin-top: 22pt !important;
         break-inside: avoid;
     }
 
     .official-sign-role {
-        margin-bottom: 28pt !important;
+        margin-bottom: 36pt !important;
     }
 
     .qr-verify-bar {
