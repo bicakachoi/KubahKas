@@ -44,50 +44,35 @@
     </section>
 
     <article class="card official-doc">
-        <!-- Kop Surat & Document Control Box (Standar Internasional) -->
+        <!-- Kop Surat Standar Dossier (Asymmetric 2-Column) -->
         <header class="official-kop">
             <div class="official-kop-left">
-                <div class="official-kop-seal" aria-hidden="true">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-                        <polygon points="12,2 19,9 19,21 5,21 5,9" stroke="currentColor" stroke-width="1.6"/>
-                        <circle cx="12" cy="14" r="3" stroke="currentColor" stroke-width="1.5"/>
-                    </svg>
-                </div>
-                <div>
-                    <div class="official-kop-org">DEWAN KEMAKMURAN MASJID (DKM)</div>
-                    <div class="official-kop-name">{{ app_config.mosque_name | upper }}</div>
-                    <div class="text-muted" style="font-size: 0.84rem;">{{ app_config.mosque_address }}</div>
-                </div>
+                <div class="official-kop-org">DEWAN KEMAKMURAN MASJID &middot; TREASURY ARCHIVE (ISAK 35)</div>
+                <div class="official-kop-name" data-i18n="report.title">STANDARDIZED MOSQUE FINANCIAL DOSSIER</div>
+                <div class="text-muted" style="font-size: 0.88rem;">{{ app_config.mosque_name }} &middot; {{ app_config.mosque_address }}</div>
             </div>
 
-            <table class="official-doc-control">
-                <tr><td>DOC REF</td><td>KK-FIN/{{ bulletin.date_to | replace('-', '') }}</td></tr>
-                <tr><td>STANDARD</td><td>ISAK 35 / NON-PROFIT</td></tr>
-                <tr><td>BASIS</td><td>CASH-BASIS (VERIFIED)</td></tr>
-                <tr><td>PERIOD</td><td>{{ bulletin.date_from }} &mdash; {{ bulletin.date_to }}</td></tr>
-            </table>
+            <div class="official-doc-control">
+                <div class="official-doc-control-id">KK-FIN-{{ bulletin.date_to | replace('-', '') }}</div>
+                <div>Record ID: DOC-KK-{{ bulletin.date_to | replace('-', '') }}</div>
+                <div>Standard: ISAK 35 &middot; Cash-Basis</div>
+                <div>Period: {{ bulletin.date_from }} &mdash; {{ bulletin.date_to }}</div>
+            </div>
         </header>
 
-        <div class="official-doc-title">
-            <h2 data-i18n="report.title">LAPORAN PERTANGGUNGJAWABAN KEUANGAN PEKANAN</h2>
-            <div class="official-meta-strip">
-                <span>STATEMENT OF CASH FLOWS &amp; FUND POSITION</span>
-                <span>&bull;</span>
-                <span>MATA UANG: IDR (RUPIAH)</span>
-            </div>
-        </div>
-
-        <!-- Surat Pengantar & Pernyataan Resmi -->
+        <!-- Financial Abstract Box -->
         <div class="official-letter-note">
-            <strong>Perihal: Penyampaian Laporan Keuangan Pekanan &amp; Posisi Saldo Dana Masjid.</strong><br>
-            Laporan ini disusun berdasarkan catatan buku besar terverifikasi (<em>posted ledger</em>) untuk periode
-            <strong>{{ bulletin.date_from }}</strong> sampai dengan <strong>{{ bulletin.date_to }}</strong> sesuai prinsip akuntabilitas entitas nirlaba (ISAK 35),
-            mencakup rincian penerimaan, pengeluaran, serta posisi saldo akhir per kantong dana beserta lampiran resmi di bawah ini.
+            <strong>FINANCIAL ABSTRACT</strong> &mdash; Laporan pertanggungjawaban kas resmi <strong>{{ app_config.mosque_name }}</strong>
+            untuk periode <strong>{{ bulletin.date_from }}</strong> s.d. <strong>{{ bulletin.date_to }}</strong>.
+            Total penerimaan tercatat sebesar <strong>{{ bulletin.total_income | idr }}</strong> dan total pengeluaran sebesar
+            <strong>{{ bulletin.total_expense | idr }}</strong>, dengan surplus/defisit bersih <strong>{{ bulletin.net_weekly | idr }}</strong>
+            serta posisi saldo kas terpadu akhir sebesar <strong>{{ bulletin.total_balance | idr }}</strong>.
+            Document status: <strong>VERIFIED &amp; POSTED</strong>.
         </div>
 
-        <!-- Ringkasan Eksekutif (Format Tabel Resmi) -->
-        <section style="margin-bottom: 1.35rem;">
-            <h3 class="official-section-title">I. IKHTISAR ARUS KAS &amp; POSISI SALDO (EXECUTIVE SUMMARY)</h3>
+        <!-- I. Ikhtisar Arus Kas -->
+        <section style="margin-bottom: 1.5rem;">
+            <h3 class="official-section-title">I. EXECUTIVE CASHFLOW &amp; TREASURY SUMMARY</h3>
             <div class="table-wrap">
                 <table class="data-table">
                     <thead>
@@ -110,18 +95,18 @@
             </div>
         </section>
 
-        <!-- Lampiran A: Rincian Penerimaan -->
-        <section style="margin-bottom: 1.25rem;">
-            <h3 class="official-section-title">LAMPIRAN A &mdash; RINCIAN PENERIMAAN KAS (CASH INFLOWS)</h3>
+        <!-- II. Lampiran A: Rincian Penerimaan -->
+        <section style="margin-bottom: 1.5rem;">
+            <h3 class="official-section-title">II. LAMPIRAN A &mdash; RINCIAN PENERIMAAN KAS (CASH INFLOWS)</h3>
             <div class="table-wrap">
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th style="width: 36px;">No</th>
+                            <th style="width: 42px;">No.</th>
                             <th>No. Bukti</th>
                             <th data-i18n="table.date">Tanggal</th>
                             <th>Dana &amp; Kategori</th>
-                            <th data-i18n="table.description">Uraian / Deskripsi Lengkap</th>
+                            <th data-i18n="table.description">Uraian / Deskripsi</th>
                             <th class="num" data-i18n="table.amount">Nominal (IDR)</th>
                         </tr>
                     </thead>
@@ -134,18 +119,15 @@
                                     <td class="mono tabular-nums">{{ loop.index }}</td>
                                     <td class="mono tabular-nums">{{ item.tx_number }}</td>
                                     <td class="mono tabular-nums">{{ item.tx_date }}</td>
-                                    <td>
-                                        <strong>{{ item.fund_name }}</strong>
-                                        <div class="card-tag">{{ item.category_name or 'Penerimaan' }}</div>
-                                    </td>
+                                    <td><strong>{{ item.fund_name }}</strong> &middot; {{ item.category_name or 'Penerimaan' }}</td>
                                     <td>{{ item.description }}</td>
-                                    <td class="num mono tabular-nums text-success">{{ item.amount_idr | idr }}</td>
+                                    <td class="num mono tabular-nums text-success"><strong>{{ item.amount_idr | idr }}</strong></td>
                                 </tr>
                             {% endfor %}
                         {% endif %}
                     </tbody>
                     <tfoot>
-                        <tr style="background: var(--bg-surface-sunken); font-weight: 700;">
+                        <tr>
                             <td colspan="5">Subtotal Penerimaan Kas (Lampiran A)</td>
                             <td class="num mono tabular-nums text-success">{{ bulletin.total_income | idr }}</td>
                         </tr>
@@ -154,18 +136,18 @@
             </div>
         </section>
 
-        <!-- Lampiran B: Rincian Pengeluaran -->
-        <section style="margin-bottom: 1.25rem;">
-            <h3 class="official-section-title">LAMPIRAN B &mdash; RINCIAN PENGELUARAN KAS (CASH OUTFLOWS)</h3>
+        <!-- III. Lampiran B: Rincian Pengeluaran -->
+        <section style="margin-bottom: 1.5rem;">
+            <h3 class="official-section-title">III. LAMPIRAN B &mdash; RINCIAN PENGELUARAN KAS (CASH OUTFLOWS)</h3>
             <div class="table-wrap">
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th style="width: 36px;">No</th>
+                            <th style="width: 42px;">No.</th>
                             <th>No. Bukti</th>
                             <th data-i18n="table.date">Tanggal</th>
                             <th>Dana &amp; Kategori</th>
-                            <th data-i18n="table.description">Uraian / Deskripsi Lengkap</th>
+                            <th data-i18n="table.description">Uraian / Deskripsi</th>
                             <th class="num" data-i18n="table.amount">Nominal (IDR)</th>
                         </tr>
                     </thead>
@@ -178,18 +160,15 @@
                                     <td class="mono tabular-nums">{{ loop.index }}</td>
                                     <td class="mono tabular-nums">{{ item.tx_number }}</td>
                                     <td class="mono tabular-nums">{{ item.tx_date }}</td>
-                                    <td>
-                                        <strong>{{ item.fund_name }}</strong>
-                                        <div class="card-tag">{{ item.category_name or 'Pengeluaran' }}</div>
-                                    </td>
+                                    <td><strong>{{ item.fund_name }}</strong> &middot; {{ item.category_name or 'Pengeluaran' }}</td>
                                     <td>{{ item.description }}</td>
-                                    <td class="num mono tabular-nums text-danger">{{ item.amount_idr | idr }}</td>
+                                    <td class="num mono tabular-nums text-danger"><strong>{{ item.amount_idr | idr }}</strong></td>
                                 </tr>
                             {% endfor %}
                         {% endif %}
                     </tbody>
                     <tfoot>
-                        <tr style="background: var(--bg-surface-sunken); font-weight: 700;">
+                        <tr>
                             <td colspan="5">Subtotal Pengeluaran Kas (Lampiran B)</td>
                             <td class="num mono tabular-nums text-danger">{{ bulletin.total_expense | idr }}</td>
                         </tr>
@@ -198,14 +177,14 @@
             </div>
         </section>
 
-        <!-- Lampiran C: Posisi Saldo Kantong Dana -->
+        <!-- IV. Lampiran C: Posisi Saldo Kantong Dana -->
         <section style="margin-bottom: 1.5rem;">
-            <h3 class="official-section-title">LAMPIRAN C &mdash; POSISI SALDO AKHIR PER KANTONG DANA (FUND POSITION)</h3>
+            <h3 class="official-section-title">IV. LAMPIRAN C &mdash; POSISI SALDO AKHIR PER KANTONG DANA</h3>
             <div class="table-wrap">
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th style="width: 36px;">No</th>
+                            <th style="width: 42px;">No.</th>
                             <th data-i18n="table.fund">Kantong Dana</th>
                             <th>Klasifikasi</th>
                             <th class="num">Target Alokasi</th>
@@ -218,16 +197,16 @@
                                 <td class="mono tabular-nums">{{ loop.index }}</td>
                                 <td>
                                     <strong>{{ fund.name }}</strong>
-                                    {% if fund.description %}<div class="card-tag">{{ fund.description }}</div>{% endif %}
+                                    {% if fund.description %}<div class="text-muted" style="font-size: 0.78rem;">{{ fund.description }}</div>{% endif %}
                                 </td>
-                                <td class="mono">{{ 'RESTRICTED (TERIKAT)' if fund.is_restricted else 'UNRESTRICTED (BEBAS)' }}</td>
+                                <td class="mono">{{ 'Restricted (Terikat)' if fund.is_restricted else 'Unrestricted (Bebas)' }}</td>
                                 <td class="num mono tabular-nums">{{ fund.target_amount | idr if fund.target_amount else '—' }}</td>
                                 <td class="num mono tabular-nums"><strong>{{ fund.current_balance | idr }}</strong></td>
                             </tr>
                         {% endfor %}
                     </tbody>
                     <tfoot>
-                        <tr style="background: var(--bg-surface-sunken); font-weight: 700;">
+                        <tr>
                             <td colspan="4">Total Saldo Kas Terpadu (Lampiran C)</td>
                             <td class="num mono tabular-nums">{{ bulletin.total_balance | idr }}</td>
                         </tr>
@@ -236,38 +215,38 @@
             </div>
         </section>
 
-        <!-- Pengesahan Stakeholder (3 Pilar) -->
-        <div class="official-sign-date">
-            Ditetapkan di {{ app_config.mosque_name }}, tanggal <span class="mono tabular-nums">{{ bulletin.date_to }}</span>
-        </div>
+        <!-- Footer Attestation & Stakeholder Sign-Off -->
+        <div class="official-footer-divider">
+            <div style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.5;">
+                <strong>VERIFIED TREASURY RECORD</strong> &mdash; Disusun sesuai standar pelaporan keuangan entitas nirlaba (ISAK 35) berdasarkan mutasi buku besar terverifikasi.
+                Ditetapkan di {{ app_config.mosque_name }}, tanggal <span class="mono tabular-nums">{{ bulletin.date_to }}</span>.
+            </div>
 
-        <footer class="official-sign-grid">
-            <div>
-                <div class="text-muted">Disusun Oleh (Prepared by),</div>
-                <div style="font-weight: 700;">Sekretaris / Bendahara DKM</div>
-                <div class="official-sign-line"></div>
-                <div class="mono card-tag">PENYUSUN LAPORAN</div>
-            </div>
-            <div>
-                <div class="text-muted">Diperiksa Oleh (Reviewed by),</div>
-                <div style="font-weight: 700;">Pengawas Keuangan Masjid</div>
-                <div class="official-sign-line"></div>
-                <div class="mono card-tag">VERIFIKATOR INTERNAL</div>
-            </div>
-            <div>
-                <div class="text-muted">Disahkan Oleh (Approved by),</div>
-                <div style="font-weight: 700;">Ketua Takmir Masjid</div>
-                <div class="official-sign-line"></div>
-                <div class="mono card-tag">OTORITAS PENGESAHAN</div>
-            </div>
-        </footer>
+            <footer class="official-sign-grid">
+                <div>
+                    <div class="official-sign-role">Disusun Oleh (Prepared by)</div>
+                    <div class="official-sign-name">Sekretaris / Bendahara DKM</div>
+                    <div class="official-sign-sig">SIG-KK-SEC-{{ bulletin.date_to | replace('-', '') }}</div>
+                </div>
+                <div>
+                    <div class="official-sign-role">Diperiksa Oleh (Reviewed by)</div>
+                    <div class="official-sign-name">Pengawas Keuangan Masjid</div>
+                    <div class="official-sign-sig">SIG-KK-AUD-{{ bulletin.date_to | replace('-', '') }}</div>
+                </div>
+                <div>
+                    <div class="official-sign-role">Disahkan Oleh (Approved by)</div>
+                    <div class="official-sign-name">Ketua Takmir Masjid</div>
+                    <div class="official-sign-sig">SIG-KK-CHM-{{ bulletin.date_to | replace('-', '') }}</div>
+                </div>
+            </footer>
+        </div>
 
         <!-- QR Code Resmi Dialihkan ke Halaman Rincian -->
         <div class="qr-verify-bar" data-qr-box data-qr-target="/transparansi?date_from={{ bulletin.date_from }}&amp;date_to={{ bulletin.date_to }}#rincian">
             <div data-qr-svg></div>
             <div>
                 <div class="kpi-label">VERIFIKASI RESMI &amp; RINCIAN TRANSPARANSI DIGITAL</div>
-                <div style="font-size: 0.78rem; color: var(--text-secondary);">Pindai QR Code untuk membuka halaman rincian mutasi periode ini secara langsung:</div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary);">Pindai QR Code untuk membuka halaman rincian mutasi periode ini secara langsung:</div>
                 <div class="mono card-tag" data-qr-url style="white-space: nowrap;">/transparansi</div>
             </div>
         </div>
