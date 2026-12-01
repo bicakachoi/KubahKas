@@ -63,13 +63,13 @@
     {% endif %}
 
     <section class="card reticle-frame" data-motif="lattice">
-        <div class="card-header" style="flex-wrap: wrap;">
+        <div class="audit-toolbar">
             <div class="inline-actions">
                 <span class="section-index-pill">02 // MUTATION STREAM</span>
                 <span class="mono card-tag" data-ledger-count>0 ROWS</span>
             </div>
-            <div class="inline-actions" style="flex-wrap: wrap;">
-                <input type="search" class="form-input" style="width: min(240px, 100%); padding: 0.34rem 0.65rem;" data-ledger-search placeholder="Cari no. bukti / keterangan..." aria-label="Cari cepat transaksi">
+            <div class="audit-controls">
+                <input type="search" class="form-input" style="width: 195px; padding: 0.32rem 0.6rem;" data-ledger-search placeholder="Cari no. bukti / keterangan..." aria-label="Cari cepat transaksi">
                 <div class="segmented-group" role="group" aria-label="Mode Tampilan">
                     <button type="button" class="seg-btn is-active" data-view-mode="table">TABLE</button>
                     <button type="button" class="seg-btn" data-view-mode="cards">CARDS</button>
@@ -95,34 +95,48 @@
             </div>
         </div>
 
-        <!-- Collapsible Date & Fund Filter Drawer -->
-        <form method="get" action="/transactions" data-ledger-filter-form class="filter-drawer {{ '' if (filters.fund_id or filters.date_from or filters.date_to) else 'is-hidden' }}" data-filter-drawer>
+        <!-- Collapsible Abstract Fund Matrix & Date Horizon Drawer -->
+        <form method="get" action="/transactions" data-ledger-filter-form class="filter-drawer {{ '' if (filters.fund_id or filters.date_from or filters.date_to) else 'is-hidden' }}" data-filter-drawer style="display: flex; flex-direction: column; gap: 1rem;">
             <input type="hidden" name="tx_type" value="{{ filters.tx_type }}">
             <input type="hidden" name="status" value="{{ filters.status }}">
-            <div class="form-grid" style="align-items: end;">
-                <div class="form-field">
-                    <label class="form-label" for="f_fund" data-i18n="ledger.filter_fund">Kantong Dana</label>
-                    <select class="form-select" id="f_fund" name="fund_id">
-                        <option value="0">Semua Kantong</option>
-                        {% for f in funds %}
-                            <option value="{{ f.id }}" {{ 'selected' if filters.fund_id == f.id else '' }}>{{ f.name }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
+            <input type="hidden" id="f_fund" name="fund_id" value="{{ filters.fund_id or 0 }}">
+            <input id="f_from" name="date_from" type="date" value="{{ filters.date_from }}" style="position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none;" tabindex="-1">
+            <input id="f_to" name="date_to" type="date" value="{{ filters.date_to }}" style="position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none;" tabindex="-1">
 
-                <div class="form-field">
-                    <label class="form-label" for="f_from" data-i18n="ledger.filter_from">Dari Tanggal</label>
-                    <input class="form-input" id="f_from" name="date_from" type="date" value="{{ filters.date_from }}">
+            <div>
+                <div class="kpi-label" style="margin-bottom: 0.45rem;">KANTONG DANA // 1-KLIK MATRIX</div>
+                <div class="preset-chips" style="margin-bottom: 0;">
+                    <button type="button" class="chip-btn {{ 'is-active' if not filters.fund_id else '' }}" data-fund-pill="0">Semua Kantong</button>
+                    {% for f in funds %}
+                        <button type="button" class="chip-btn {{ 'is-active' if filters.fund_id == f.id else '' }}" data-fund-pill="{{ f.id }}">{{ f.name }}</button>
+                    {% endfor %}
                 </div>
+            </div>
 
-                <div class="form-field">
-                    <label class="form-label" for="f_to" data-i18n="ledger.filter_to">Sampai Tanggal</label>
-                    <input class="form-input" id="f_to" name="date_to" type="date" value="{{ filters.date_to }}">
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.45rem; flex-wrap: wrap;">
+                    <span class="kpi-label">TIMELINE HORIZON // RENTANG TANGGAL</span>
+                    <div class="inline-actions">
+                        <button type="button" class="chip-btn" data-ledger-preset="7d">7 Hari</button>
+                        <button type="button" class="chip-btn" data-ledger-preset="month">Bulan Ini</button>
+                        <button type="button" class="chip-btn" data-ledger-preset="30d">30 Hari</button>
+                        <a href="/transactions" class="btn btn-secondary btn-sm" data-i18n="action.reset">Reset</a>
+                    </div>
                 </div>
-
-                <div class="inline-actions">
-                    <button type="submit" class="btn btn-primary btn-sm" data-i18n="action.filter">Terapkan Filter</button>
-                    <a href="/transactions" class="btn btn-secondary btn-sm" data-i18n="action.reset">Reset</a>
+                <div class="horizon-bridge">
+                    <button type="button" class="horizon-node" data-ledger-date-trigger="from" style="background: var(--bg-surface);">
+                        <span class="kpi-label">DARI TANGGAL</span>
+                        <span class="horizon-node-date tabular-nums" data-ledger-date-readout="from">{{ filters.date_from or 'AWAL' }}</span>
+                    </button>
+                    <div class="horizon-span">
+                        <span class="node-connector"></span>
+                        <span class="section-index-pill" data-ledger-date-span>ALL TIME</span>
+                        <span class="node-connector"></span>
+                    </div>
+                    <button type="button" class="horizon-node" data-ledger-date-trigger="to" style="background: var(--bg-surface);">
+                        <span class="kpi-label">SAMPAI TANGGAL</span>
+                        <span class="horizon-node-date tabular-nums" data-ledger-date-readout="to">{{ filters.date_to or 'SEKARANG' }}</span>
+                    </button>
                 </div>
             </div>
         </form>

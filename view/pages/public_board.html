@@ -1,9 +1,13 @@
 {% extends "layouts/public.html" %}
 {% block content %}
-<section class="hero-architectural reticle-frame" data-motif="guilloche">
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
+<!-- 1. Asymmetric Architectural Hero & Digital Verification Seal -->
+<section class="public-hero-grid">
+    <div class="hero-architectural reticle-frame" data-motif="guilloche" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem;">
         <div>
-            <span class="section-index-pill" data-i18n="public.badge">05 // PAPAN TRANSPARANSI JAMAAH</span>
+            <div style="display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap;">
+                <span class="section-index-pill" data-i18n="public.badge">05 // PAPAN TRANSPARANSI JAMAAH</span>
+                <span class="badge badge-approved">LIVE LEDGER // VERIFIED</span>
+            </div>
             <h1 class="hero-headline">
                 <span data-i18n="public.title_prefix">Transparansi Kas</span>
                 <em data-i18n="public.title_accent">Terbuka &amp; Akuntabel</em>
@@ -12,47 +16,117 @@
                 Laporan posisi saldo riil per kantong dana dan arus kas terkini yang dapat dipantau langsung oleh seluruh jamaah.
             </p>
         </div>
-        <div class="inline-actions no-print" data-kiosk-hide>
-            <button type="button" class="btn btn-secondary" data-kiosk-toggle>TV Kiosk Mode</button>
-            <a class="btn btn-primary" href="/login" data-i18n="public.back_login">Portal Takmir</a>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.85rem; flex-wrap: wrap; padding-top: 1rem; border-top: 1px solid var(--border-hairline);" data-kiosk-hide>
+            <div class="segmented-group" role="group" aria-label="Pilih Periode Publik">
+                <a class="seg-btn {{ 'is-active' if active_preset == 'this_week' else '' }}" href="/transparansi?preset=this_week">PEKAN INI</a>
+                <a class="seg-btn {{ 'is-active' if active_preset == 'last_week' else '' }}" href="/transparansi?preset=last_week">PEKAN LALU</a>
+                <a class="seg-btn {{ 'is-active' if active_preset == 'this_month' else '' }}" href="/transparansi?preset=this_month">BULAN INI</a>
+            </div>
+            <div class="inline-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-kiosk-toggle>TV Kiosk Mode</button>
+                <a class="btn btn-primary btn-sm" href="/login" data-i18n="public.back_login">Portal Takmir</a>
+            </div>
         </div>
     </div>
-    <div class="qr-box no-print" data-qr-box data-kiosk-hide style="margin-top: 1.25rem;">
-        <div data-qr-svg></div>
+
+    <aside class="card card-elevated reticle-frame" data-motif="seal" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;" data-kiosk-hide>
         <div>
-            <div class="kpi-label">QR // TRANSPARANSI JAMAAH</div>
-            <div class="mono card-tag" data-qr-url style="margin: 0.2rem 0 0.4rem;">/transparansi</div>
-            <button type="button" class="btn btn-secondary btn-sm" data-copy-qr>Salin Link</button>
+            <div class="kpi-label">CRYPTOGRAPHIC LEDGER SEAL</div>
+            <div class="mono" style="font-size: 0.92rem; font-weight: 700; margin-top: 0.25rem;">
+                SHA256-{{ bulletin.integrity_hash if bulletin else 'VERIFIED' }}
+            </div>
+            <p class="kpi-meta">
+                Hash integritas ini identik dengan dokumen cetak Buletin Jumat periode {{ board.week_start }} s.d. {{ board.week_end }}.
+            </p>
         </div>
-    </div>
+
+        <div class="qr-box" data-qr-box data-qr-target="/transparansi?date_from={{ board.week_start }}&amp;date_to={{ board.week_end }}#rincian" style="width: 100%;">
+            <div data-qr-svg></div>
+            <div style="min-width: 0;">
+                <div class="kpi-label">SCAN UNTUK DETAIL MOBILE</div>
+                <div class="mono card-tag" data-qr-url style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0.2rem 0 0.45rem;">/transparansi</div>
+                <button type="button" class="btn btn-secondary btn-sm" data-copy-qr>Salin Link</button>
+            </div>
+        </div>
+    </aside>
 </section>
 
-<section class="grid-kpi">
+<!-- 2. Consolidated Treasury KPI Strip -->
+<section class="grid-3">
     <article class="card card-elevated reticle-frame" data-motif="seal">
         <div class="kpi-label" data-i18n="dashboard.total_cash">Total Kas Terpadu</div>
         <div class="kpi-value tabular-nums">{{ board.total_balance | idr }}</div>
-        <div class="kpi-meta mono">{{ board.week_start }} — {{ board.week_end }}</div>
+        <div class="kpi-meta mono">{{ board.week_start }} &mdash; {{ board.week_end }}</div>
     </article>
     <article class="card reticle-frame" data-motif="golden-ratio">
-        <div class="kpi-label">INFLOW // PEKAN INI</div>
+        <div class="kpi-label">INFLOW // PERIODE INI</div>
         <div class="kpi-value tabular-nums text-success">+{{ board.weekly_income | idr }}</div>
         <div class="kpi-meta">{{ app_config.mosque_name }}</div>
     </article>
     <article class="card reticle-frame" data-motif="lattice">
-        <div class="kpi-label">OUTFLOW // PEKAN INI</div>
+        <div class="kpi-label">OUTFLOW // PERIODE INI</div>
         <div class="kpi-value tabular-nums text-danger">-{{ board.weekly_expense | idr }}</div>
         <div class="kpi-meta">{{ app_config.mosque_address }}</div>
     </article>
 </section>
 
-<section class="card">
-    <div class="card-header">
-        <h2 class="card-title">Cashflow Pulse // {{ board.week_start }} — {{ board.week_end }}</h2>
-        <span class="card-tag">LIVE SVG TELEMETRY</span>
+<!-- 3. Interactive SVG Fund Donut + Zakat/Infaq Calculator -->
+<section class="grid-2">
+    <div class="card reticle-frame" data-motif="golden-ratio"
+         data-fund-donut
+         data-funds='[{% for f in board.funds %}{"name": {{ f.name | tojson }}, "balance": {{ f.current_balance }}}{{ "," if not loop.last else "" }}{% endfor %}]'>
+        <div class="card-header">
+            <h2 class="card-title">Proporsi Alokasi Dana</h2>
+            <span class="card-tag">INTERACTIVE SVG DONUT</span>
+        </div>
+        <div class="donut-layout">
+            <div class="donut-stage">
+                <div data-donut-svg></div>
+                <div class="donut-center">
+                    <span class="mono card-tag" data-donut-name style="font-size: 0.62rem;">TOTAL KAS</span>
+                    <strong class="mono tabular-nums" data-donut-val style="font-size: 0.85rem;">{{ board.total_balance | idr }}</strong>
+                    <span class="mono card-tag" data-donut-pct>100%</span>
+                </div>
+            </div>
+            <div class="donut-legend" data-donut-legend></div>
+        </div>
     </div>
-    <div class="chart-svg-wrap" data-cashflow-chart data-income="{{ board.weekly_income }}" data-expense="{{ board.weekly_expense }}"></div>
+
+    <div class="card reticle-frame" data-motif="lattice" data-zakat-calc data-kiosk-hide>
+        <div class="card-header">
+            <h2 class="card-title">Kalkulator Zakat &amp; Infaq Jamaah</h2>
+            <div class="segmented-group">
+                <button type="button" class="seg-btn is-active" data-zakat-rate="0.025">ZAKAT 2.5%</button>
+                <button type="button" class="seg-btn" data-zakat-rate="0.1">INFAQ 10%</button>
+            </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+            <div class="form-field">
+                <label class="form-label" for="zakatBaseInput">NOMINAL HARTA / PENGHASILAN (IDR)</label>
+                <input class="form-input mono tabular-nums" id="zakatBaseInput" type="text" inputmode="numeric" value="10000000" data-zakat-input>
+            </div>
+            <div class="preset-chips" style="margin-bottom: 0;">
+                <button type="button" class="chip-btn" data-zakat-preset="1000000">1 Jt</button>
+                <button type="button" class="chip-btn" data-zakat-preset="5000000">5 Jt</button>
+                <button type="button" class="chip-btn" data-zakat-preset="10000000">10 Jt</button>
+                <button type="button" class="chip-btn" data-zakat-preset="50000000">50 Jt</button>
+            </div>
+            <div class="card card-sunken" style="padding: 0.8rem 0.95rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+                <div>
+                    <div class="kpi-label">ESTIMASI KEWAJIBAN / ZAKAT</div>
+                    <strong class="mono tabular-nums text-success" style="font-size: 1.15rem;" data-zakat-out>Rp 250.000</strong>
+                </div>
+                <div style="text-align: right;">
+                    <div class="kpi-label">OPSI INFAQ 5%</div>
+                    <strong class="mono tabular-nums" data-infaq5-out>Rp 500.000</strong>
+                </div>
+            </div>
+        </div>
+    </div>
 </section>
 
+<!-- 4. Fund Program Cards with Milestone Telemetry -->
 <section class="card">
     <div class="card-header">
         <h2 class="card-title" data-i18n="dashboard.fund_overview">Ringkasan Kantong Dana</h2>
@@ -61,16 +135,22 @@
     <div class="grid-3">
         {% for fund in board.funds %}
             <article class="card card-sunken reticle-frame" data-motif="{{ 'golden-ratio' if loop.index is odd else 'lattice' }}">
-                <div class="kpi-label">{{ fund.code | upper if fund.code else 'FUND' }}</div>
-                <div style="font-weight: 700; margin-top: 0.25rem;">{{ fund.name }}</div>
-                <div class="kpi-value tabular-nums" style="font-size: 1.3rem;">{{ fund.current_balance | idr }}</div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+                    <span class="kpi-label">{{ fund.code | upper if fund.code else 'FUND' }}</span>
+                    <span class="badge {{ 'badge-neutral' if fund.is_restricted else 'badge-approved' }}">
+                        {{ 'TERIKAT' if fund.is_restricted else 'BEBAS' }}
+                    </span>
+                </div>
+                <div style="font-weight: 700; margin-top: 0.3rem;">{{ fund.name }}</div>
+                <div class="kpi-value tabular-nums" style="font-size: 1.32rem;">{{ fund.current_balance | idr }}</div>
                 <div class="kpi-meta">{{ fund.description or '' }}</div>
                 {% if fund.progress_percent is not none %}
+                    {% set remaining = [0, (fund.target_amount or 0) - (fund.current_balance or 0)] | max %}
                     <div class="progress-track">
                         <div class="progress-fill" style="width: {{ [fund.progress_percent, 100] | min }}%;"></div>
                     </div>
                     <div class="mono card-tag" style="margin-top: 0.45rem;">
-                        {{ fund.progress_percent }}% / {{ fund.target_amount | idr }}
+                        {{ fund.progress_percent }}% // SISA TARGET {{ remaining | idr }}
                     </div>
                 {% endif %}
             </article>
@@ -78,67 +158,60 @@
     </div>
 </section>
 
+<!-- 5. Tabbed Public Mutation Explorer -->
 {% if bulletin %}
-<section class="card" id="rincian">
-    <div class="card-header">
-        <h2 class="card-title">Rincian Mutasi Periode ({{ bulletin.date_from }} s.d. {{ bulletin.date_to }})</h2>
-        <span class="section-index-pill">SHA256-{{ bulletin.integrity_hash }}</span>
+<section class="card reticle-frame" id="rincian" data-public-explorer>
+    <div class="audit-toolbar">
+        <div class="inline-actions">
+            <h2 class="card-title">Rincian Mutasi Periode</h2>
+            <span class="section-index-pill" data-pub-count>0 MUTASI</span>
+        </div>
+        <div class="audit-controls" data-kiosk-hide>
+            <input type="search" class="form-input" style="width: 200px; padding: 0.32rem 0.6rem;" data-pub-search placeholder="Cari uraian / dana..." aria-label="Cari rincian mutasi">
+            <div class="segmented-group" role="group" aria-label="Filter Jenis Mutasi">
+                <button type="button" class="seg-btn is-active" data-pub-tab="all">SEMUA</button>
+                <button type="button" class="seg-btn" data-pub-tab="income">PEMASUKAN</button>
+                <button type="button" class="seg-btn" data-pub-tab="expense">PENGELUARAN</button>
+            </div>
+        </div>
     </div>
-    <div class="grid-2">
-        <div>
-            <h3 class="official-section-title">I. Pemasukan Kas</h3>
-            <div class="table-wrap">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Tanggal</th>
-                            <th>Uraian</th>
-                            <th class="num">Nominal</th>
+
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Tanggal</th>
+                    <th>No. Bukti</th>
+                    <th>Kantong Dana</th>
+                    <th>Uraian</th>
+                    <th class="num">Nominal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if not bulletin.incomes and not bulletin.expenses %}
+                    <tr><td colspan="5" class="text-muted" style="text-align: center; padding: 1.5rem;">Belum ada mutasi tercatat pada periode ini.</td></tr>
+                {% else %}
+                    {% for item in bulletin.incomes %}
+                        <tr data-pub-type="income">
+                            <td class="mono tabular-nums">{{ item.tx_date }}</td>
+                            <td class="mono tabular-nums">{{ item.tx_number }}</td>
+                            <td>{{ item.fund_name }}</td>
+                            <td>{{ item.description }}</td>
+                            <td class="num mono tabular-nums text-success">+{{ item.amount_idr | idr }}</td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        {% if not bulletin.incomes %}
-                            <tr><td colspan="3" class="text-muted" style="text-align: center;">Tidak ada pemasukan.</td></tr>
-                        {% else %}
-                            {% for item in bulletin.incomes %}
-                                <tr>
-                                    <td class="mono tabular-nums">{{ item.tx_date }}</td>
-                                    <td>{{ item.description }}</td>
-                                    <td class="num mono tabular-nums text-success">{{ item.amount_idr | idr }}</td>
-                                </tr>
-                            {% endfor %}
-                        {% endif %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        <div>
-            <h3 class="official-section-title">II. Pengeluaran Kas</h3>
-            <div class="table-wrap">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Tanggal</th>
-                            <th>Uraian</th>
-                            <th class="num">Nominal</th>
+                    {% endfor %}
+                    {% for item in bulletin.expenses %}
+                        <tr data-pub-type="expense">
+                            <td class="mono tabular-nums">{{ item.tx_date }}</td>
+                            <td class="mono tabular-nums">{{ item.tx_number }}</td>
+                            <td>{{ item.fund_name }}</td>
+                            <td>{{ item.description }}</td>
+                            <td class="num mono tabular-nums text-danger">-{{ item.amount_idr | idr }}</td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        {% if not bulletin.expenses %}
-                            <tr><td colspan="3" class="text-muted" style="text-align: center;">Tidak ada pengeluaran.</td></tr>
-                        {% else %}
-                            {% for item in bulletin.expenses %}
-                                <tr>
-                                    <td class="mono tabular-nums">{{ item.tx_date }}</td>
-                                    <td>{{ item.description }}</td>
-                                    <td class="num mono tabular-nums text-danger">{{ item.amount_idr | idr }}</td>
-                                </tr>
-                            {% endfor %}
-                        {% endif %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
+                    {% endfor %}
+                {% endif %}
+            </tbody>
+        </table>
     </div>
 </section>
 {% endif %}

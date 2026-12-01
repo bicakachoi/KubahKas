@@ -6,11 +6,12 @@ import { initLedgerForm } from './modules/ledger-form.js?v=20261227';
 import { initCalculatorLive } from './modules/calculator-live.js?v=20261224';
 import { initReportExport } from './modules/report-export.js?v=20261213';
 import { initCommandPalette } from './modules/commandPalette.js?v=20261227';
-import { initLedgerSearch } from './modules/ledgerSearch.js?v=20261227';
+import { initLedgerSearch } from './modules/ledgerSearch.js?v=20261228';
 import { initCashflowCharts } from './modules/cashflowChart.js?v=20261205';
 import { initKioskMode } from './modules/kioskMode.js?v=20261205';
 import { initQrTransparency } from './modules/qrTransparency.js?v=20261217';
 import { initNotificationEngine } from './modules/notificationEngine.js?v=20261227';
+import { initPublicBoard } from './modules/publicBoard.js?v=20261229';
 
 function initConfirmations() {
     const confirmElements = document.querySelectorAll('[data-confirm]');
@@ -80,4 +81,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initKioskMode();
     initQrTransparency();
     initNotificationEngine();
+    initPublicBoard();
 });

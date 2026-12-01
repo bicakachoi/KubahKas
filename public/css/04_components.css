@@ -1633,3 +1633,88 @@ body.kiosk-active .public-shell {
     color: var(--text-secondary);
     line-height: 1.45;
 }
+
+
+/* ==========================================================================
+   Congregation Transparency Portal (Public Board)
+   ========================================================================== */
+.public-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+    gap: 1.5rem;
+    align-items: stretch;
+}
+
+.donut-layout {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: center;
+}
+
+.donut-stage {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto;
+}
+
+.donut-center {
+    position: absolute;
+    inset: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    pointer-events: none;
+}
+
+.donut-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.donut-legend-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: 100%;
+    padding: 0.42rem 0.6rem;
+    border-radius: var(--radius-xs);
+    background: var(--bg-surface-sunken);
+    border: 1px solid var(--border-hairline);
+    text-align: left;
+    transition: border-color 140ms var(--ease-scurve), background-color 140ms var(--ease-scurve);
+}
+
+.donut-legend-row:hover {
+    border-color: var(--accent-primary);
+    background: var(--bg-surface-elevated);
+}
+
+.donut-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.donut-legend-name {
+    flex: 1;
+    font-size: 0.82rem;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+    .public-hero-grid,
+    .donut-layout {
+        grid-template-columns: 1fr;
+    }
+}

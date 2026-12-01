@@ -42,7 +42,7 @@ export function initLedgerSearch() {
         });
     }
 
-    // 1-Click Segmented Filter Pills
+    // 1-Click Segmented Filter Pills, Fund Matrix & Timeline Horizon
     const filterForm = document.querySelector('[data-ledger-filter-form]');
     if (filterForm) {
         for (const btn of document.querySelectorAll('[data-seg-field]')) {
@@ -56,6 +56,91 @@ export function initLedgerSearch() {
                 }
             });
         }
+
+        const fundInput = filterForm.querySelector('#f_fund');
+        for (const fBtn of filterForm.querySelectorAll('[data-fund-pill]')) {
+            fBtn.addEventListener('click', () => {
+                if (!fundInput) return;
+                fundInput.value = fBtn.dataset.fundPill || '0';
+                filterForm.submit();
+            });
+        }
+
+        const fromInput = filterForm.querySelector('#f_from');
+        const toInput = filterForm.querySelector('#f_to');
+        const months = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
+        const fmtDate = (iso) => {
+            if (!iso) return null;
+            const [y, m, d] = iso.split('-').map(Number);
+            return `${String(d).padStart(2, '0')} ${months[(m || 1) - 1]} ${y}`;
+        };
+
+        const syncHorizon = () => {
+            const fOut = filterForm.querySelector('[data-ledger-date-readout="from"]');
+            const tOut = filterForm.querySelector('[data-ledger-date-readout="to"]');
+            const spanOut = filterForm.querySelector('[data-ledger-date-span]');
+            if (fOut) fOut.textContent = fmtDate(fromInput?.value) || 'AWAL';
+            if (tOut) tOut.textContent = fmtDate(toInput?.value) || 'SEKARANG';
+            if (spanOut) {
+                if (fromInput?.value && toInput?.value) {
+                    const days = Math.max(1, Math.round((new Date(toInput.value) - new Date(fromInput.value)) / 86400000) + 1);
+                    spanOut.textContent = `${days} HARI`;
+                } else if (fromInput?.value || toInput?.value) {
+                    spanOut.textContent = 'CUSTOM';
+                } else {
+                    spanOut.textContent = 'ALL TIME';
+                }
+            }
+        };
+
+        for (const tBtn of filterForm.querySelectorAll('[data-ledger-date-trigger]')) {
+            tBtn.addEventListener('click', () => {
+                const target = tBtn.dataset.ledgerDateTrigger === 'from' ? fromInput : toInput;
+                if (!target) return;
+                if (typeof target.showPicker === 'function') {
+                    target.showPicker();
+                } else {
+                    target.focus();
+                    target.click();
+                }
+            });
+        }
+
+        fromInput?.addEventListener('change', () => {
+            syncHorizon();
+            filterForm.submit();
+        });
+        toInput?.addEventListener('change', () => {
+            syncHorizon();
+            filterForm.submit();
+        });
+
+        for (const pBtn of filterForm.querySelectorAll('[data-ledger-preset]')) {
+            pBtn.addEventListener('click', () => {
+                if (!fromInput || !toInput) return;
+                const mode = pBtn.dataset.ledgerPreset;
+                const today = new Date();
+                const toIso = (d) => d.toISOString().slice(0, 10);
+                if (mode === '7d') {
+                    const start = new Date(today);
+                    start.setDate(today.getDate() - 6);
+                    fromInput.value = toIso(start);
+                    toInput.value = toIso(today);
+                } else if (mode === '30d') {
+                    const start = new Date(today);
+                    start.setDate(today.getDate() - 29);
+                    fromInput.value = toIso(start);
+                    toInput.value = toIso(today);
+                } else if (mode === 'month') {
+                    fromInput.value = toIso(new Date(today.getFullYear(), today.getMonth(), 1));
+                    toInput.value = toIso(today);
+                }
+                syncHorizon();
+                filterForm.submit();
+            });
+        }
+
+        syncHorizon();
     }
 
     // Collapsible Advanced Filter Drawer
