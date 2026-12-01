@@ -1,37 +1,94 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ page_title }} | KubahKas</title>
-    <link rel="stylesheet" href="/public/css/01_tokens.css">
-    <link rel="stylesheet" href="/public/css/02_reset.css">
-    <link rel="stylesheet" href="/public/css/03_layout.css">
-    <link rel="stylesheet" href="/public/css/04_components.css">
-    <link rel="stylesheet" href="/public/css/05_print.css" media="print">
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('kubahkas_theme');
+                if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+                var l = localStorage.getItem('kubahkas_lang');
+                if (l) document.documentElement.lang = l;
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/public/css/01_tokens.css?v=20261207">
+    <link rel="stylesheet" href="/public/css/02_reset.css?v=20261207">
+    <link rel="stylesheet" href="/public/css/03_layout.css?v=20261207">
+    <link rel="stylesheet" href="/public/css/04_components.css?v=20261215">
+    <link rel="stylesheet" href="/public/css/06_motion.css?v=20261215">
+    <link rel="stylesheet" href="/public/css/05_print.css?v=20261216" media="print">
 </head>
 <body class="app-body">
+    <div class="topo-backdrop no-print" aria-hidden="true">
+        <svg viewBox="0 0 1440 900" fill="none" preserveAspectRatio="xMidYMid slice">
+            <path d="M-80 180 C 260 90, 520 290, 880 160 S 1320 90, 1540 210" stroke="var(--topo-stroke)" stroke-width="1.2"/>
+            <path d="M-80 310 C 220 220, 560 410, 910 280 S 1300 220, 1540 340" stroke="var(--topo-stroke)" stroke-width="1.1"/>
+            <path d="M-80 460 C 290 360, 610 540, 960 420 S 1310 380, 1540 490" stroke="var(--topo-stroke)" stroke-width="1.2"/>
+            <path d="M-80 620 C 250 530, 580 710, 940 580 S 1320 530, 1540 650" stroke="var(--topo-stroke)" stroke-width="1.1"/>
+            <path d="M-80 770 C 280 690, 600 840, 980 740 S 1340 700, 1540 800" stroke="var(--topo-stroke)" stroke-width="1.0"/>
+        </svg>
+    </div>
+
     <div class="app-shell">
         {% include "components/sidebar.html" %}
         <main class="main-content">
+            <div class="telemetry-bar no-print">
+                <div class="telemetry-meta">
+                    <button type="button" class="btn btn-secondary btn-sm mobile-nav-toggle" data-drawer-toggle aria-expanded="false">MENU</button>
+                    {% set section_codes = {
+                        'dashboard': '01 // DASHBOARD',
+                        'ledger': '02 // LEDGER',
+                        'ledger_new': '02.1 // ENTRY',
+                        'calculations': '03 // KALKULASI',
+                        'reports': '04 // LAPORAN'
+                    } %}
+                    <span class="section-index-pill">{{ section_codes.get(active_menu, '01 // KUBAHKAS') }}</span>
+                    <span class="telemetry-coords">{{ app_config.mosque_name }}</span>
+                </div>
+
+                <div class="utility-controls">
+                    <button type="button" class="theme-toggle" data-cmd-trigger title="Command Palette (Ctrl+K)">
+                        <span>CMD</span>
+                        <span class="card-tag">Ctrl+K</span>
+                    </button>
+                    <div class="lang-switcher" role="group" aria-label="Language Switcher">
+                        <button type="button" class="lang-btn" data-lang-btn="id">ID</button>
+                        <button type="button" class="lang-btn" data-lang-btn="en">EN</button>
+                        <button type="button" class="lang-btn" data-lang-btn="zh">ZH</button>
+                        <button type="button" class="lang-btn" data-lang-btn="ja">JA</button>
+                        <button type="button" class="lang-btn" data-lang-btn="de">DE</button>
+                    </div>
+                    <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" title="Switch Limestone / Obsidian Theme">
+                        <span aria-hidden="true">&#9680;</span>
+                        <span data-theme-label>LIMESTONE</span>
+                    </button>
+                </div>
+            </div>
+
             <header class="page-header no-print">
                 <div>
                     <h1 class="page-title">{{ page_title }}</h1>
-                    <p class="page-subtitle">{{ app_config.mosque_name }}</p>
+                    <p class="page-subtitle">{{ app_config.mosque_address }}</p>
                 </div>
                 <div class="header-actions">
-                    <a class="btn btn-secondary" href="/transparansi" target="_blank" rel="noopener">Papan Jamaah</a>
-                    <a class="btn btn-primary" href="/transactions/new">+ Catat Transaksi</a>
+                    <a class="btn btn-secondary" href="/transparansi" target="_blank" rel="noopener" data-i18n="action.public_board">Papan Jamaah</a>
+                    <a class="btn btn-primary" href="/transactions/new" data-i18n="action.new_tx">+ Catat Transaksi</a>
                 </div>
             </header>
 
             {% include "components/flash_messages.html" %}
 
-            <section class="page-body">
+            <section class="page-body reveal-stagger">
                 {% block content %}{% endblock %}
             </section>
         </main>
     </div>
-    <script type="module" src="/public/js/main.js"></script>
+    <script type="module" src="/public/js/main.js?v=20261213"></script>
 </body>
 </html>

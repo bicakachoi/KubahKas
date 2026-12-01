@@ -1,52 +1,80 @@
 {% extends "layouts/public.html" %}
 {% block content %}
-<main class="public-board">
-    <header class="board-header">
+<section class="hero-architectural reticle-frame" data-motif="guilloche">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
         <div>
-            <span class="badge badge-success">Transparansi Publik Jamaah</span>
-            <h1>{{ app_config.mosque_name }}</h1>
-            <p class="text-muted">{{ app_config.mosque_address }}</p>
+            <span class="section-index-pill" data-i18n="public.badge">05 // PAPAN TRANSPARANSI JAMAAH</span>
+            <h1 class="hero-headline">
+                <span data-i18n="public.title_prefix">Transparansi Kas</span>
+                <em data-i18n="public.title_accent">Terbuka &amp; Akuntabel</em>
+            </h1>
+            <p class="hero-lead" data-i18n="public.lead">
+                Laporan posisi saldo riil per kantong dana dan arus kas terkini yang dapat dipantau langsung oleh seluruh jamaah.
+            </p>
         </div>
-        <a class="btn btn-secondary no-print" href="/login">Masuk Pengurus</a>
-    </header>
-
-    <div class="kpi-grid">
-        <article class="card kpi-card">
-            <span class="kpi-label">Total Saldo Kas Masjid</span>
-            <strong class="kpi-value tabular">{{ board.total_balance | idr }}</strong>
-        </article>
-        <article class="card kpi-card">
-            <span class="kpi-label">Pemasukan Pekan Ini</span>
-            <strong class="kpi-value tabular text-income">{{ board.weekly_income | idr }}</strong>
-        </article>
-        <article class="card kpi-card">
-            <span class="kpi-label">Pengeluaran Pekan Ini</span>
-            <strong class="kpi-value tabular text-expense">{{ board.weekly_expense | idr }}</strong>
-        </article>
+        <div class="inline-actions no-print" data-kiosk-hide>
+            <button type="button" class="btn btn-secondary" data-kiosk-toggle>TV Kiosk Mode</button>
+            <a class="btn btn-primary" href="/login" data-i18n="public.back_login">Portal Takmir</a>
+        </div>
     </div>
+    <div class="qr-box no-print" data-qr-box data-kiosk-hide style="margin-top: 1.25rem;">
+        <div data-qr-svg></div>
+        <div>
+            <div class="kpi-label">QR // TRANSPARANSI JAMAAH</div>
+            <div class="mono card-tag" data-qr-url style="margin: 0.2rem 0 0.4rem;">/transparansi</div>
+            <button type="button" class="btn btn-secondary btn-sm" data-copy-qr>Salin Link</button>
+        </div>
+    </div>
+</section>
 
-    <section class="card">
-        <div class="card-head">
-            <h2>Alokasi Saldo Kantong Dana</h2>
-            <span class="text-muted small-text tabular">Pekan {{ board.week_start }} s.d. {{ board.week_end }}</span>
-        </div>
-        <div class="fund-list">
-            {% for fund in board.funds %}
-                <div class="fund-row">
-                    <div class="fund-info">
-                        <strong>{{ fund.name }}</strong>
-                        <span class="text-muted small-text">{{ fund.description or '' }}</span>
-                        {% if fund.progress_percent is not none %}
-                            <div class="progress-wrap">
-                                <progress class="fund-progress" value="{{ fund.progress_percent }}" max="100"></progress>
-                                <span class="small-text tabular">{{ fund.progress_percent }}% tercapai dari target {{ fund.target_amount | idr }}</span>
-                            </div>
-                        {% endif %}
+<section class="grid-kpi">
+    <article class="card card-elevated reticle-frame" data-motif="seal">
+        <div class="kpi-label" data-i18n="dashboard.total_cash">Total Kas Terpadu</div>
+        <div class="kpi-value tabular-nums">{{ board.total_balance | idr }}</div>
+        <div class="kpi-meta mono">{{ board.week_start }} — {{ board.week_end }}</div>
+    </article>
+    <article class="card reticle-frame" data-motif="golden-ratio">
+        <div class="kpi-label">INFLOW // PEKAN INI</div>
+        <div class="kpi-value tabular-nums text-success">+{{ board.weekly_income | idr }}</div>
+        <div class="kpi-meta">{{ app_config.mosque_name }}</div>
+    </article>
+    <article class="card reticle-frame" data-motif="lattice">
+        <div class="kpi-label">OUTFLOW // PEKAN INI</div>
+        <div class="kpi-value tabular-nums text-danger">-{{ board.weekly_expense | idr }}</div>
+        <div class="kpi-meta">{{ app_config.mosque_address }}</div>
+    </article>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <h2 class="card-title">Cashflow Pulse // {{ board.week_start }} — {{ board.week_end }}</h2>
+        <span class="card-tag">LIVE SVG TELEMETRY</span>
+    </div>
+    <div class="chart-svg-wrap" data-cashflow-chart data-income="{{ board.weekly_income }}" data-expense="{{ board.weekly_expense }}"></div>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <h2 class="card-title" data-i18n="dashboard.fund_overview">Ringkasan Kantong Dana</h2>
+        <span class="card-tag mono">{{ board.week_start }} // {{ board.week_end }}</span>
+    </div>
+    <div class="grid-3">
+        {% for fund in board.funds %}
+            <article class="card card-sunken reticle-frame" data-motif="{{ 'golden-ratio' if loop.index is odd else 'lattice' }}">
+                <div class="kpi-label">{{ fund.code | upper if fund.code else 'FUND' }}</div>
+                <div style="font-weight: 700; margin-top: 0.25rem;">{{ fund.name }}</div>
+                <div class="kpi-value tabular-nums" style="font-size: 1.3rem;">{{ fund.current_balance | idr }}</div>
+                <div class="kpi-meta">{{ fund.description or '' }}</div>
+                {% if fund.progress_percent is not none %}
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width: {{ [fund.progress_percent, 100] | min }}%;"></div>
                     </div>
-                    <strong class="fund-amount tabular">{{ fund.current_balance | idr }}</strong>
-                </div>
-            {% endfor %}
-        </div>
-    </section>
-</main>
+                    <div class="mono card-tag" style="margin-top: 0.45rem;">
+                        {{ fund.progress_percent }}% / {{ fund.target_amount | idr }}
+                    </div>
+                {% endif %}
+            </article>
+        {% endfor %}
+    </div>
+</section>
 {% endblock %}

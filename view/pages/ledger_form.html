@@ -1,107 +1,237 @@
 {% extends "layouts/app.html" %}
 {% block content %}
-<div class="form-layout">
-    <section class="card">
-        <div class="card-head">
-            <h2>Formulir Mutasi Kas</h2>
-            <span class="text-muted small-text">
+<section class="card card-elevated reticle-frame" data-motif="golden-ratio" style="width: 100%;">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title" data-i18n="nav.new_tx">Catat Transaksi</h2>
+            <p class="form-help" style="margin-top: 0.2rem;">
                 Pengeluaran di atas {{ app_config.approval_threshold_idr | idr }} oleh Sekretaris memerlukan persetujuan Ketua Takmir.
-            </span>
+            </p>
+        </div>
+        <span class="card-tag">02.1 // STEP WIZARD</span>
+    </div>
+
+    <form method="post" action="/transactions/store" enctype="multipart/form-data" id="ledgerForm" data-threshold="{{ app_config.approval_threshold_idr }}" data-user-role="{{ auth_user.role if auth_user else '' }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+
+        <!-- Step Progress Rail -->
+        <div class="wizard-rail" role="tablist" aria-label="Tahapan Pencatatan">
+            <button type="button" class="wizard-step-btn is-active" data-wizard-step="0">
+                <span class="wizard-step-num">01</span>
+                <span class="wizard-step-label">Jenis &amp; Waktu</span>
+            </button>
+            <button type="button" class="wizard-step-btn" data-wizard-step="1">
+                <span class="wizard-step-num">02</span>
+                <span class="wizard-step-label">Alokasi Dana</span>
+            </button>
+            <button type="button" class="wizard-step-btn" data-wizard-step="2">
+                <span class="wizard-step-num">03</span>
+                <span class="wizard-step-label">Nominal &amp; Nota</span>
+            </button>
+            <button type="button" class="wizard-step-btn" data-wizard-step="3">
+                <span class="wizard-step-num">04</span>
+                <span class="wizard-step-label">Uraian &amp; Simpan</span>
+            </button>
         </div>
 
-        <form method="post" action="/transactions/store" enctype="multipart/form-data" class="stack-form" id="ledgerForm">
-            <input type="hidden" name="_csrf" value="{{ csrf_token }}">
-
-            <div class="form-grid-2">
-                <div class="field">
-                    <label for="tx_type">Jenis Transaksi</label>
-                    <select id="tx_type" name="tx_type" required>
+        <div class="wizard-viewport">
+            <!-- SLIDE 01: INTENT & TIMELINE -->
+            <div class="wizard-slide is-active" data-wizard-slide="0">
+                <div>
+                    <div class="kpi-label" style="margin-bottom: 0.55rem;">01.A // PILIH ARUS MUTASI</div>
+                    <select class="is-hidden" id="tx_type" name="tx_type" required aria-hidden="true">
                         <option value="income" {{ 'selected' if preset_type == 'income' else '' }}>Kas Masuk (Infaq / Donasi)</option>
                         <option value="expense" {{ 'selected' if preset_type == 'expense' else '' }}>Kas Keluar (Operasional / Penyaluran)</option>
                         <option value="transfer" {{ 'selected' if preset_type == 'transfer' else '' }}>Transfer Antar Akun (Setor Bank)</option>
                     </select>
+                    <div class="mode-cards">
+                        <button type="button" class="mode-card" data-mode-card="income">
+                            <span class="mode-card-art" aria-hidden="true">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" stroke-width="1.8"/></svg>
+                            </span>
+                            <span class="mode-card-title">Kas Masuk</span>
+                            <span class="mode-card-desc">Infaq, shadaqah, wakaf, dan donasi jamaah.</span>
+                        </button>
+                        <button type="button" class="mode-card" data-mode-card="expense">
+                            <span class="mode-card-art" aria-hidden="true">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M19 12l-7 7-7-7" stroke="currentColor" stroke-width="1.8"/></svg>
+                            </span>
+                            <span class="mode-card-title">Kas Keluar</span>
+                            <span class="mode-card-desc">Operasional masjid, utilitas, dan penyaluran.</span>
+                        </button>
+                        <button type="button" class="mode-card" data-mode-card="transfer">
+                            <span class="mode-card-art" aria-hidden="true">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="6" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M9 12h6" stroke="currentColor" stroke-width="1.7" stroke-dasharray="2 2"/></svg>
+                            </span>
+                            <span class="mode-card-title">Transfer Akun</span>
+                            <span class="mode-card-desc">Pemindahan saldo antara brankas tunai &amp; bank.</span>
+                        </button>
+                    </div>
                 </div>
 
-                <div class="field">
-                    <label for="tx_date">Tanggal Transaksi</label>
-                    <input id="tx_date" name="tx_date" type="date" required value="{{ today_iso }}">
-                </div>
-            </div>
-
-            <div class="form-grid-2">
-                <div class="field" data-role="category-group">
-                    <label for="category_id">Kategori</label>
-                    <select id="category_id" name="category_id">
-                        <option value="">-- Pilih Kategori --</option>
-                        {% for cat in categories %}
-                            <option
-                                value="{{ cat.id }}"
-                                data-tx-type="{{ cat.tx_type }}"
-                                data-default-fund="{{ cat.default_fund_id or 0 }}">
-                                {{ cat.name }}
-                            </option>
-                        {% endfor %}
-                    </select>
+                <div>
+                    <div class="kpi-label" style="margin-bottom: 0.45rem;">01.B // SMART PRESETS (OPSIONAL)</div>
+                    <div class="preset-chips">
+                        <button type="button" class="chip-btn" data-preset data-preset-type="income" data-preset-keyword="kotak" data-preset-desc="Penerimaan kotak amal shalat Jumat">+ Kotak Amal Jumat</button>
+                        <button type="button" class="chip-btn" data-preset data-preset-type="income" data-preset-keyword="pembangunan" data-preset-desc="Infaq pembangunan & renovasi masjid">+ Infaq Pembangunan</button>
+                        <button type="button" class="chip-btn" data-preset data-preset-type="expense" data-preset-keyword="listrik" data-preset-desc="Pembayaran tagihan listrik & air masjid">- Listrik &amp; Air</button>
+                        <button type="button" class="chip-btn" data-preset data-preset-type="expense" data-preset-keyword="khatib" data-preset-desc="Honorarium khatib & imam shalat Jumat">- Honor Khatib / Imam</button>
+                        <button type="button" class="chip-btn" data-preset data-preset-type="expense" data-preset-keyword="yatim" data-preset-desc="Penyaluran santunan anak yatim & dhuafa">- Santunan Yatim</button>
+                    </div>
                 </div>
 
-                <div class="field">
-                    <label for="fund_id">Kantong Dana</label>
-                    <select id="fund_id" name="fund_id" required>
-                        {% for fund in funds %}
-                            <option value="{{ fund.id }}">
-                                {{ fund.name }} (Saldo: {{ fund.current_balance | idr }})
-                            </option>
-                        {% endfor %}
-                    </select>
-                </div>
-            </div>
-
-            <div class="form-grid-2">
-                <div class="field">
-                    <label for="account_id" data-role="source-account-label">Akun Kas / Rekening</label>
-                    <select id="account_id" name="account_id" required>
-                        {% for acc in accounts %}
-                            <option value="{{ acc.id }}">
-                                {{ acc.name }} ({{ acc.ledger_balance | idr }})
-                            </option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-                <div class="field is-hidden" data-role="target-account-group">
-                    <label for="target_account_id">Akun Tujuan Transfer</label>
-                    <select id="target_account_id" name="target_account_id">
-                        <option value="">-- Pilih Akun Tujuan --</option>
-                        {% for acc in accounts %}
-                            <option value="{{ acc.id }}">{{ acc.name }}</option>
-                        {% endfor %}
-                    </select>
+                <div class="form-field">
+                    <label class="form-label" for="tx_date" data-i18n="table.date">01.C // TIMELINE TANGGAL TRANSAKSI</label>
+                    <div class="timeline-picker">
+                        <div class="timeline-head">
+                            <span class="timeline-readout" data-timeline-readout>{{ today_iso }}</span>
+                            <div class="inline-actions" style="position: relative;">
+                                <input id="tx_date" name="tx_date" type="date" required value="{{ today_iso }}" style="position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none;" tabindex="-1">
+                                <button type="button" class="chip-btn" data-timeline-custom>PILIH KALENDER</button>
+                            </div>
+                        </div>
+                        <div class="timeline-strip" data-timeline-strip></div>
+                    </div>
                 </div>
             </div>
 
-            <div class="form-grid-2">
-                <div class="field">
-                    <label for="amount_idr">Nominal (Rupiah Penuh)</label>
-                    <input id="amount_idr" name="amount_idr" type="text" inputmode="numeric" required placeholder="Contoh: 500000" data-currency-input>
-                    <span class="small-text text-muted" data-role="currency-preview">Rp 0</span>
+            <!-- SLIDE 02: ALLOCATION MATRIX -->
+            <div class="wizard-slide" data-wizard-slide="1">
+                <div>
+                    <div class="kpi-label" style="margin-bottom: 0.45rem;">02.A // ALUR NODE ALOKASI</div>
+                    <div class="node-flow-banner" data-node-flow></div>
                 </div>
 
-                <div class="field">
-                    <label for="receipt">Bukti Nota / Struk (Opsional, JPG/PNG/PDF maks 2 MB)</label>
-                    <input id="receipt" name="receipt" type="file" accept=".jpg,.jpeg,.png,.pdf">
+                <div class="form-grid">
+                    <div class="form-field" data-role="category-group">
+                        <label class="form-label" for="category_id">Kategori</label>
+                        <select class="form-select" id="category_id" name="category_id">
+                            <option value="">-- Pilih Kategori --</option>
+                            {% for cat in categories %}
+                                <option value="{{ cat.id }}" data-tx-type="{{ cat.tx_type }}" data-default-fund="{{ cat.default_fund_id or 0 }}">
+                                    {{ cat.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label class="form-label" for="fund_id" data-i18n="table.fund">Kantong Dana</label>
+                        <select class="form-select" id="fund_id" name="fund_id" required>
+                            {% for fund in funds %}
+                                <option value="{{ fund.id }}">
+                                    {{ fund.name }} ({{ fund.current_balance | idr }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label class="form-label" for="account_id" data-role="source-account-label">Akun Kas / Rekening</label>
+                        <select class="form-select" id="account_id" name="account_id" required>
+                            {% for acc in accounts %}
+                                <option value="{{ acc.id }}">
+                                    {{ acc.name }} ({{ acc.ledger_balance | idr }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-field is-hidden" data-role="target-account-group">
+                        <label class="form-label" for="target_account_id">Akun Tujuan Transfer</label>
+                        <select class="form-select" id="target_account_id" name="target_account_id">
+                            <option value="">-- Pilih Akun Tujuan --</option>
+                            {% for acc in accounts %}
+                                <option value="{{ acc.id }}">{{ acc.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
                 </div>
             </div>
 
-            <div class="field">
-                <label for="description">Keterangan Transaksi</label>
-                <input id="description" name="description" type="text" maxlength="255" required placeholder="Contoh: Penerimaan kotak amal shalat Jumat pekan ke-4">
+            <!-- SLIDE 03: VALUE & EVIDENCE -->
+            <div class="wizard-slide" data-wizard-slide="2">
+                <div class="hero-amount-box">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                        <label class="form-label" for="amount_idr" data-i18n="table.amount">03.A // NOMINAL TRANSAKSI (IDR)</label>
+                        <span class="badge badge-approved" data-role="threshold-guard">AUTO-POSTED</span>
+                    </div>
+                    <input class="hero-amount-input tabular-nums" id="amount_idr" name="amount_idr" type="text" inputmode="numeric" required placeholder="0" data-currency-input>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                        <span class="mono card-tag" data-role="currency-preview">Rp 0</span>
+                        <div class="inline-actions">
+                            <button type="button" class="chip-btn" data-add-amount="50000">+50rb</button>
+                            <button type="button" class="chip-btn" data-add-amount="100000">+100rb</button>
+                            <button type="button" class="chip-btn" data-add-amount="500000">+500rb</button>
+                            <button type="button" class="chip-btn" data-add-amount="1000000">+1jt</button>
+                        </div>
+                    </div>
+                    <div class="progress-track" style="margin-top: 0.2rem;">
+                        <div class="progress-fill" data-role="threshold-meter" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label class="form-label" for="receipt">03.B // BUKTI NOTA / STRUK (JPG/PNG/PDF MAX 2MB)</label>
+                    <div class="dropzone" data-dropzone>
+                        <input id="receipt" name="receipt" type="file" accept=".jpg,.jpeg,.png,.pdf">
+                        <span class="mono card-tag" data-dropzone-label>DROP FILE ATAU KLIK UNTUK UNGGAH</span>
+                        <img class="dropzone-preview is-hidden" data-dropzone-preview alt="Pratinjau nota">
+                    </div>
+                </div>
             </div>
 
-            <div class="form-actions">
-                <a href="/transactions" class="btn btn-ghost">Batal</a>
-                <button type="submit" class="btn btn-primary">Simpan Transaksi</button>
+            <!-- SLIDE 04: NARRATIVE & SIGN-OFF -->
+            <div class="wizard-slide" data-wizard-slide="3">
+                <div class="form-field">
+                    <label class="form-label" for="description" data-i18n="table.description">04.A // KETERANGAN TRANSAKSI</label>
+                    <input class="form-input" id="description" name="description" type="text" maxlength="255" required placeholder="Contoh: Penerimaan kotak amal shalat Jumat pekan ke-4">
+                </div>
+
+                <div>
+                    <div class="kpi-label" style="margin-bottom: 0.45rem;">04.B // RINGKASAN VOUCHER SEBELUM SIMPAN</div>
+                    <div class="ticket-preview">
+                        <div>
+                            <div class="kpi-label">JENIS</div>
+                            <strong data-ticket="type">-</strong>
+                        </div>
+                        <div>
+                            <div class="kpi-label">TANGGAL</div>
+                            <strong class="mono tabular-nums" data-ticket="date">-</strong>
+                        </div>
+                        <div>
+                            <div class="kpi-label">KANTONG DANA</div>
+                            <strong data-ticket="fund">-</strong>
+                        </div>
+                        <div>
+                            <div class="kpi-label">AKUN KAS</div>
+                            <strong data-ticket="account">-</strong>
+                        </div>
+                        <div>
+                            <div class="kpi-label">NOMINAL</div>
+                            <strong class="mono tabular-nums" data-ticket="amount">Rp 0</strong>
+                        </div>
+                        <div>
+                            <div class="kpi-label">STATUS</div>
+                            <strong class="mono" data-ticket="status">AUTO-POSTED</strong>
+                        </div>
+                    </div>
+                </div>
             </div>
-        </form>
-    </section>
-</div>
+        </div>
+
+        <div class="wizard-nav">
+            <div class="inline-actions">
+                <a href="/transactions" class="btn btn-secondary">Batal</a>
+                <button type="button" class="btn btn-secondary is-hidden" data-wizard-prev>&larr; Sebelumnya</button>
+            </div>
+            <div class="inline-actions">
+                <button type="button" class="btn btn-primary" data-wizard-next>Lanjut &rarr;</button>
+                <button type="submit" class="btn btn-primary is-hidden" data-wizard-submit data-i18n="action.save">Simpan Transaksi</button>
+            </div>
+        </div>
+    </form>
+</section>
 {% endblock %}

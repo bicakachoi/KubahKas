@@ -1,8 +1,8 @@
 {% set status_map = {
-    'posted': ('Terposting', 'badge-success'),
-    'pending_approval': ('Menunggu Takmir', 'badge-warning'),
-    'reversed': ('Dibalik', 'badge-muted'),
-    'rejected': ('Ditolak', 'badge-danger')
+    'posted': ('POSTED', 'badge-approved'),
+    'pending_approval': ('PENDING', 'badge-pending'),
+    'reversed': ('REVERSED', 'badge-reversed'),
+    'rejected': ('REJECTED', 'badge-rejected')
 } %}
-{% set info = status_map.get(tx_status, (tx_status, 'badge-muted')) %}
+{% set info = status_map.get(tx_status, (tx_status | upper, 'badge-neutral')) %}
 <span class="badge {{ info[1] }}">{{ info[0] }}</span>

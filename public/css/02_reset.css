@@ -1,23 +1,45 @@
+/* ==========================================================================
+   KubahKas — 02_reset.css
+   Semantic HTML5 Reset, Tabular Numerals & Accessibility Defaults
+   ========================================================================== */
+
 *,
 *::before,
 *::after {
     box-sizing: border-box;
 }
 
-html,
-body {
-    margin: 0;
-    padding: 0;
-    background-color: var(--bg-canvas);
-    color: var(--text-primary);
-    font-family: var(--font-sans);
-    font-size: 15px;
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
+html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: auto;
+    color-scheme: light;
 }
 
-h1, h2, h3, p {
+html[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+body {
     margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: var(--font-body-md);
+    line-height: var(--leading-relaxed);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd {
+    margin: 0;
+}
+
+ul, ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
 a {
@@ -25,39 +47,67 @@ a {
     text-decoration: none;
 }
 
+img, svg, video, canvas {
+    display: block;
+    max-width: 100%;
+}
+
+button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
 table {
     border-collapse: collapse;
     width: 100%;
 }
 
-.tabular {
+:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+}
+
+.tabular-nums,
+.amount-cell,
+.kpi-value,
+td.num,
+th.num {
     font-variant-numeric: tabular-nums;
 }
 
-.text-right {
-    text-align: right;
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
 
-.text-muted {
-    color: var(--text-muted);
+/* Thin Architectural Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
 }
 
-.text-income {
-    color: var(--color-income);
+::-webkit-scrollbar-track {
+    background: var(--bg-surface-sunken);
 }
 
-.text-expense {
-    color: var(--color-expense);
+::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: var(--radius-xs);
 }
 
-.small-text {
-    font-size: 13px;
-}
-
-.block-text {
-    display: block;
-}
-
-.is-hidden {
-    display: none !important;
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-primary);
 }

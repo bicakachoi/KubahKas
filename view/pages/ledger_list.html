@@ -1,176 +1,224 @@
 {% extends "layouts/app.html" %}
 {% block content %}
 {% set is_chairman = auth_user and auth_user.role == 'chairman' %}
-
-{% if pending_transactions %}
-<section class="card card-warning-outline">
-    <div class="card-head">
-        <h2>Menunggu Persetujuan Ketua Takmir ({{ pending_transactions | length }})</h2>
-    </div>
-    <div class="table-wrap">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Tanggal</th>
-                    <th>Nomor</th>
-                    <th>Kantong Dana</th>
-                    <th>Keterangan</th>
-                    <th>Pengaju</th>
-                    <th class="text-right">Nominal</th>
-                    <th class="text-right">Tindakan</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for p in pending_transactions %}
+<div style="display: flex; flex-direction: column; gap: 1.5rem;">
+    {% if pending_transactions %}
+    <section class="card card-elevated reticle-frame" data-motif="guilloche" style="border-left: 3px solid var(--status-warning);">
+        <div class="card-header">
+            <h2 class="card-title" data-i18n="dashboard.pending_count">Menunggu Persetujuan Ketua Takmir ({{ pending_transactions | length }})</h2>
+            <span class="badge badge-pending">{{ pending_transactions | length }} PENDING</span>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
                     <tr>
-                        <td class="tabular">{{ p.tx_date }}</td>
-                        <td class="tabular">{{ p.tx_number }}</td>
-                        <td>{{ p.fund_name }}</td>
-                        <td>
-                            {{ p.description }}
-                            {% if p.receipt_path %}
-                                <a class="link-subtle small-text block-text" href="/transactions/receipt?id={{ p.id }}" target="_blank" rel="noopener">Lihat Nota</a>
-                            {% endif %}
-                        </td>
-                        <td>{{ p.created_by_name }}</td>
-                        <td class="text-right tabular text-expense">{{ p.amount_idr | idr }}</td>
-                        <td class="text-right">
-                            {% if is_chairman %}
-                                <div class="inline-actions justify-end">
-                                    <form method="post" action="/transactions/approve">
-                                        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
-                                        <input type="hidden" name="tx_id" value="{{ p.id }}">
-                                        <button type="submit" class="btn btn-primary btn-sm">Setujui</button>
-                                    </form>
-                                    <form method="post" action="/transactions/reject" data-confirm="Tolak pengajuan pengeluaran ini?">
-                                        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
-                                        <input type="hidden" name="tx_id" value="{{ p.id }}">
-                                        <input type="hidden" name="reason" value="Tidak disetujui Ketua Takmir">
-                                        <button type="submit" class="btn btn-danger btn-sm">Tolak</button>
-                                    </form>
-                                </div>
-                            {% else %}
-                                <span class="text-muted small-text">Menunggu Ketua Takmir</span>
-                            {% endif %}
-                        </td>
+                        <th data-i18n="table.date">Tanggal</th>
+                        <th data-i18n="table.number">No. Bukti</th>
+                        <th data-i18n="table.fund">Dana</th>
+                        <th data-i18n="table.description">Keterangan</th>
+                        <th>Pengaju</th>
+                        <th class="num" data-i18n="table.amount">Nominal</th>
+                        <th class="num" data-i18n="table.actions">Aksi</th>
                     </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</section>
-{% endif %}
-
-<section class="card">
-    <form method="get" action="/transactions" class="filter-bar">
-        <div class="field">
-            <label for="f_type">Jenis</label>
-            <select id="f_type" name="tx_type">
-                <option value="">Semua</option>
-                <option value="income" {{ 'selected' if filters.tx_type == 'income' else '' }}>Kas Masuk</option>
-                <option value="expense" {{ 'selected' if filters.tx_type == 'expense' else '' }}>Kas Keluar</option>
-                <option value="transfer" {{ 'selected' if filters.tx_type == 'transfer' else '' }}>Transfer Akun</option>
-            </select>
-        </div>
-
-        <div class="field">
-            <label for="f_fund">Kantong Dana</label>
-            <select id="f_fund" name="fund_id">
-                <option value="0">Semua Kantong</option>
-                {% for f in funds %}
-                    <option value="{{ f.id }}" {{ 'selected' if filters.fund_id == f.id else '' }}>{{ f.name }}</option>
-                {% endfor %}
-            </select>
-        </div>
-
-        <div class="field">
-            <label for="f_status">Status</label>
-            <select id="f_status" name="status">
-                <option value="">Semua Status</option>
-                <option value="posted" {{ 'selected' if filters.status == 'posted' else '' }}>Terposting</option>
-                <option value="pending_approval" {{ 'selected' if filters.status == 'pending_approval' else '' }}>Menunggu Takmir</option>
-                <option value="reversed" {{ 'selected' if filters.status == 'reversed' else '' }}>Dibalik</option>
-                <option value="rejected" {{ 'selected' if filters.status == 'rejected' else '' }}>Ditolak</option>
-            </select>
-        </div>
-
-        <div class="field">
-            <label for="f_from">Dari Tanggal</label>
-            <input id="f_from" name="date_from" type="date" value="{{ filters.date_from }}">
-        </div>
-
-        <div class="field">
-            <label for="f_to">Sampai Tanggal</label>
-            <input id="f_to" name="date_to" type="date" value="{{ filters.date_to }}">
-        </div>
-
-        <div class="filter-actions">
-            <button type="submit" class="btn btn-secondary">Terapkan</button>
-            <a href="/transactions" class="btn btn-ghost">Reset</a>
-        </div>
-    </form>
-
-    <div class="table-wrap">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Tanggal</th>
-                    <th>Nomor</th>
-                    <th>Kantong &amp; Akun</th>
-                    <th>Kategori &amp; Keterangan</th>
-                    <th>Status</th>
-                    <th class="text-right">Nominal</th>
-                    <th class="text-right">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% if not transactions %}
-                    <tr><td colspan="7" class="empty-cell">Tidak ada transaksi pada filter ini.</td></tr>
-                {% else %}
-                    {% for tx in transactions %}
+                </thead>
+                <tbody>
+                    {% for p in pending_transactions %}
                         <tr>
-                            <td class="tabular">{{ tx.tx_date }}</td>
-                            <td class="tabular">
-                                <strong>{{ tx.tx_number }}</strong>
-                                <span class="text-muted small-text block-text">{{ tx.created_by_name }}</span>
-                            </td>
+                            <td class="mono tabular-nums">{{ p.tx_date }}</td>
+                            <td class="mono tabular-nums">{{ p.tx_number }}</td>
+                            <td>{{ p.fund_name }}</td>
                             <td>
-                                <strong>{{ tx.fund_name }}</strong>
-                                <span class="text-muted small-text block-text">
-                                    {{ tx.account_name }}{% if tx.target_account_name %} -> {{ tx.target_account_name }}{% endif %}
-                                </span>
-                            </td>
-                            <td>
-                                <span class="small-text text-muted block-text">{{ tx.category_name or 'Transfer Antar Akun' }}</span>
-                                <span>{{ tx.description }}</span>
-                                {% if tx.receipt_path %}
-                                    <a class="link-subtle small-text block-text" href="/transactions/receipt?id={{ tx.id }}" target="_blank" rel="noopener">Lihat Bukti Nota</a>
+                                <div>{{ p.description }}</div>
+                                {% if p.receipt_path %}
+                                    <a class="mono card-tag" style="color: var(--accent-primary); text-decoration: underline;" href="/transactions/receipt?id={{ p.id }}" target="_blank" rel="noopener">RECEIPT // NOTA</a>
                                 {% endif %}
                             </td>
-                            <td>
-                                {% set tx_status = tx.status %}
-                                {% include "components/status_badge.html" %}
-                            </td>
-                            <td class="text-right tabular {{ 'text-income' if tx.tx_type == 'income' else ('text-expense' if tx.tx_type == 'expense' else '') }}">
-                                {{ '-' if tx.tx_type == 'expense' else ('+' if tx.tx_type == 'income' else '') }}{{ tx.amount_idr | idr }}
-                            </td>
-                            <td class="text-right">
-                                {% if tx.status == 'posted' and tx.reversal_of_id is none %}
-                                    <form method="post" action="/transactions/reverse" data-confirm="Buat entri pembalik untuk mengoreksi transaksi {{ tx.tx_number }}?">
-                                        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
-                                        <input type="hidden" name="tx_id" value="{{ tx.id }}">
-                                        <input type="hidden" name="reason" value="Koreksi pencatatan buku besar">
-                                        <button type="submit" class="btn btn-ghost btn-sm">Balikkan</button>
-                                    </form>
+                            <td>{{ p.created_by_name }}</td>
+                            <td class="num mono tabular-nums text-danger">{{ p.amount_idr | idr }}</td>
+                            <td class="num">
+                                {% if is_chairman %}
+                                    <div class="inline-actions" style="justify-content: flex-end;">
+                                        <form method="post" action="/transactions/approve">
+                                            <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+                                            <input type="hidden" name="tx_id" value="{{ p.id }}">
+                                            <button type="submit" class="btn btn-primary btn-sm" data-i18n="action.approve">Setujui</button>
+                                        </form>
+                                        <form method="post" action="/transactions/reject" data-confirm="Tolak pengajuan pengeluaran ini?">
+                                            <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+                                            <input type="hidden" name="tx_id" value="{{ p.id }}">
+                                            <input type="hidden" name="reason" value="Tidak disetujui Ketua Takmir">
+                                            <button type="submit" class="btn btn-danger btn-sm" data-i18n="action.reject">Tolak</button>
+                                        </form>
+                                    </div>
                                 {% else %}
-                                    <span class="text-muted small-text">-</span>
+                                    <span class="mono card-tag">MENUNGGU TAKMIR</span>
                                 {% endif %}
                             </td>
                         </tr>
                     {% endfor %}
-                {% endif %}
-            </tbody>
-        </table>
-    </div>
-</section>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="card reticle-frame" data-motif="lattice">
+        <div class="card-header" style="flex-wrap: wrap;">
+            <div class="inline-actions">
+                <span class="section-index-pill">02 // MUTATION STREAM</span>
+                <span class="mono card-tag" data-ledger-count>0 ROWS</span>
+            </div>
+            <div class="inline-actions" style="flex-wrap: wrap;">
+                <input type="search" class="form-input" style="width: min(240px, 100%); padding: 0.34rem 0.65rem;" data-ledger-search placeholder="Cari no. bukti / keterangan..." aria-label="Cari cepat transaksi">
+                <div class="segmented-group" role="group" aria-label="Mode Tampilan">
+                    <button type="button" class="seg-btn is-active" data-view-mode="table">TABLE</button>
+                    <button type="button" class="seg-btn" data-view-mode="cards">CARDS</button>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" data-filter-drawer-toggle aria-expanded="false">FILTER</button>
+            </div>
+        </div>
+
+        <!-- 1-Click Segmented Pill Filter Bar -->
+        <div class="segmented-bar">
+            <div class="segmented-group" role="group" aria-label="Filter Jenis">
+                <button type="button" class="seg-btn {{ 'is-active' if not filters.tx_type else '' }}" data-seg-field="tx_type" data-seg-value="">ALL</button>
+                <button type="button" class="seg-btn {{ 'is-active' if filters.tx_type == 'income' else '' }}" data-seg-field="tx_type" data-seg-value="income">+ INFLOW</button>
+                <button type="button" class="seg-btn {{ 'is-active' if filters.tx_type == 'expense' else '' }}" data-seg-field="tx_type" data-seg-value="expense">- OUTFLOW</button>
+                <button type="button" class="seg-btn {{ 'is-active' if filters.tx_type == 'transfer' else '' }}" data-seg-field="tx_type" data-seg-value="transfer">&#8644; TRANSFER</button>
+            </div>
+
+            <div class="segmented-group" role="group" aria-label="Filter Status">
+                <button type="button" class="seg-btn {{ 'is-active' if not filters.status else '' }}" data-seg-field="status" data-seg-value="">ALL STATUS</button>
+                <button type="button" class="seg-btn {{ 'is-active' if filters.status == 'posted' else '' }}" data-seg-field="status" data-seg-value="posted">POSTED</button>
+                <button type="button" class="seg-btn {{ 'is-active' if filters.status == 'pending_approval' else '' }}" data-seg-field="status" data-seg-value="pending_approval">PENDING</button>
+                <button type="button" class="seg-btn {{ 'is-active' if filters.status == 'reversed' else '' }}" data-seg-field="status" data-seg-value="reversed">REVERSED</button>
+            </div>
+        </div>
+
+        <!-- Collapsible Date & Fund Filter Drawer -->
+        <form method="get" action="/transactions" data-ledger-filter-form class="filter-drawer {{ '' if (filters.fund_id or filters.date_from or filters.date_to) else 'is-hidden' }}" data-filter-drawer>
+            <input type="hidden" name="tx_type" value="{{ filters.tx_type }}">
+            <input type="hidden" name="status" value="{{ filters.status }}">
+            <div class="form-grid" style="align-items: end;">
+                <div class="form-field">
+                    <label class="form-label" for="f_fund" data-i18n="ledger.filter_fund">Kantong Dana</label>
+                    <select class="form-select" id="f_fund" name="fund_id">
+                        <option value="0">Semua Kantong</option>
+                        {% for f in funds %}
+                            <option value="{{ f.id }}" {{ 'selected' if filters.fund_id == f.id else '' }}>{{ f.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label class="form-label" for="f_from" data-i18n="ledger.filter_from">Dari Tanggal</label>
+                    <input class="form-input" id="f_from" name="date_from" type="date" value="{{ filters.date_from }}">
+                </div>
+
+                <div class="form-field">
+                    <label class="form-label" for="f_to" data-i18n="ledger.filter_to">Sampai Tanggal</label>
+                    <input class="form-input" id="f_to" name="date_to" type="date" value="{{ filters.date_to }}">
+                </div>
+
+                <div class="inline-actions">
+                    <button type="submit" class="btn btn-primary btn-sm" data-i18n="action.filter">Terapkan Filter</button>
+                    <a href="/transactions" class="btn btn-secondary btn-sm" data-i18n="action.reset">Reset</a>
+                </div>
+            </div>
+        </form>
+
+        {% if not transactions %}
+            <div class="empty-architectural">
+                <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <polygon points="32,6 58,32 32,58 6,32" stroke="currentColor" stroke-width="1.4"/>
+                    <circle cx="32" cy="32" r="14" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3"/>
+                    <circle cx="32" cy="32" r="3" fill="currentColor"/>
+                </svg>
+                <div class="mono card-tag">EMPTY LEDGER STREAM // BELUM ADA MUTASI</div>
+                <p class="text-muted" style="font-size: 0.86rem; max-width: 42ch;">
+                    Tidak ada transaksi yang cocok dengan filter saat ini. Mulai catat mutasi kas masjid secara terstruktur.
+                </p>
+                <a href="/transactions/new" class="btn btn-primary btn-sm" data-i18n="action.new_tx">+ Catat Transaksi</a>
+            </div>
+        {% else %}
+            <div class="table-wrap" data-ledger-table-wrap>
+                <table class="data-table" id="mainLedgerTable" data-ledger-table>
+                    <thead>
+                        <tr>
+                            <th data-i18n="table.date">Tanggal</th>
+                            <th data-i18n="table.number">No. Bukti</th>
+                            <th data-i18n="table.fund">Dana &amp; Akun</th>
+                            <th data-i18n="table.description">Keterangan</th>
+                            <th data-i18n="table.status">Status</th>
+                            <th class="num" data-i18n="table.amount">Nominal</th>
+                            <th class="num" data-i18n="table.actions">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tx in transactions %}
+                            <tr data-search-row>
+                                <td class="mono tabular-nums">{{ tx.tx_date }}</td>
+                                <td>
+                                    <div class="mono tabular-nums" style="font-weight: 600;">{{ tx.tx_number }}</div>
+                                    <div class="card-tag">{{ tx.created_by_name }}</div>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 600;">{{ tx.fund_name }}</div>
+                                    <div class="card-tag">
+                                        {{ tx.account_name }}{% if tx.target_account_name %} -&gt; {{ tx.target_account_name }}{% endif %}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="mono card-tag">{{ tx.category_name or 'INTERNAL TRANSFER' }}</div>
+                                    <div>{{ tx.description }}</div>
+                                    {% if tx.receipt_path %}
+                                        <a class="mono card-tag" style="color: var(--accent-primary); text-decoration: underline;" href="/transactions/receipt?id={{ tx.id }}" target="_blank" rel="noopener">RECEIPT // NOTA</a>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% set tx_status = tx.status %}
+                                    {% include "components/status_badge.html" %}
+                                </td>
+                                <td class="num mono tabular-nums {{ 'text-success' if tx.tx_type == 'income' else ('text-danger' if tx.tx_type == 'expense' else '') }}">
+                                    {{ '-' if tx.tx_type == 'expense' else ('+' if tx.tx_type == 'income' else '') }}{{ tx.amount_idr | idr }}
+                                </td>
+                                <td class="num">
+                                    {% if tx.status == 'posted' and tx.reversal_of_id is none %}
+                                        <form method="post" action="/transactions/reverse" data-confirm="Buat entri pembalik untuk mengoreksi transaksi {{ tx.tx_number }}?">
+                                            <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+                                            <input type="hidden" name="tx_id" value="{{ tx.id }}">
+                                            <input type="hidden" name="reason" value="Koreksi pencatatan buku besar">
+                                            <button type="submit" class="btn btn-secondary btn-sm" data-i18n="action.reverse">Koreksi / Reverse</button>
+                                        </form>
+                                    {% else %}
+                                        <span class="mono card-tag">—</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="ledger-cards-grid is-hidden" data-ledger-cards>
+                {% for tx in transactions %}
+                    <article class="tx-abstract-card reticle-frame" data-search-card>
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+                            <span class="mono card-tag">{{ tx.tx_number }} // {{ tx.tx_date }}</span>
+                            {% set tx_status = tx.status %}
+                            {% include "components/status_badge.html" %}
+                        </div>
+                        <div class="kpi-value tabular-nums {{ 'text-success' if tx.tx_type == 'income' else ('text-danger' if tx.tx_type == 'expense' else '') }}" style="font-size: 1.28rem;">
+                            {{ '-' if tx.tx_type == 'expense' else ('+' if tx.tx_type == 'income' else '') }}{{ tx.amount_idr | idr }}
+                        </div>
+                        <div style="font-size: 0.88rem; font-weight: 500;">{{ tx.description }}</div>
+                        <div class="mono card-tag" style="margin-top: auto; padding-top: 0.4rem; border-top: 1px solid var(--border-faint);">
+                            {{ tx.fund_name }} &middot; {{ tx.account_name }}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+</div>
 {% endblock %}

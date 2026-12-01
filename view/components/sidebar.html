@@ -1,29 +1,56 @@
-<aside class="sidebar no-print">
-    <div class="brand-block">
-        <span class="brand-mark">KK</span>
-        <div>
-            <strong class="brand-name">KubahKas</strong>
-            <span class="brand-tag">Keuangan Masjid</span>
+<div class="sidebar-backdrop no-print" data-sidebar-backdrop></div>
+<aside class="sidebar no-print" data-sidebar aria-label="Navigasi Utama">
+    <div>
+        <div class="sidebar-brand">
+            <span class="brand-seal" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <polygon points="12,2 19,9 19,21 5,21 5,9" stroke="currentColor" stroke-width="1.6"/>
+                    <circle cx="12" cy="14" r="3" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+            </span>
+            <div>
+                <div class="brand-title">KubahKas</div>
+                <div class="brand-subtitle" data-i18n="brand.subtitle">MANAJEMEN KAS MASJID</div>
+            </div>
         </div>
-    </div>
 
-    <nav class="nav-list" aria-label="Menu utama">
-        <a class="nav-link {{ 'is-active' if active_menu == 'dashboard' else '' }}" href="/">Ringkasan</a>
-        <a class="nav-link {{ 'is-active' if active_menu == 'ledger' else '' }}" href="/transactions">Catatan Keuangan</a>
-        <a class="nav-link {{ 'is-active' if active_menu == 'ledger_new' else '' }}" href="/transactions/new">Input Transaksi</a>
-        <a class="nav-link {{ 'is-active' if active_menu == 'calculations' else '' }}" href="/calculations">Kalkulasi &amp; Tutup Buku</a>
-        <a class="nav-link {{ 'is-active' if active_menu == 'reports' else '' }}" href="/reports">Keluaran Laporan</a>
-    </nav>
+        <nav class="sidebar-nav" aria-label="Menu utama">
+            <a class="nav-link {{ 'is-active' if active_menu == 'dashboard' else '' }}" href="/">
+                <span class="nav-index">01</span>
+                <span data-i18n="nav.dashboard">Dashboard</span>
+            </a>
+            <a class="nav-link {{ 'is-active' if active_menu == 'ledger' else '' }}" href="/transactions">
+                <span class="nav-index">02</span>
+                <span data-i18n="nav.ledger">Buku Besar</span>
+            </a>
+            <a class="nav-link {{ 'is-active' if active_menu == 'ledger_new' else '' }}" href="/transactions/new">
+                <span class="nav-index">02.1</span>
+                <span data-i18n="nav.new_tx">Catat Transaksi</span>
+            </a>
+            <a class="nav-link {{ 'is-active' if active_menu == 'calculations' else '' }}" href="/calculations">
+                <span class="nav-index">03</span>
+                <span data-i18n="nav.calculations">Kalkulasi &amp; Tutup Buku</span>
+            </a>
+            <a class="nav-link {{ 'is-active' if active_menu == 'reports' else '' }}" href="/reports">
+                <span class="nav-index">04</span>
+                <span data-i18n="nav.reports">Buletin Jumat</span>
+            </a>
+            <a class="nav-link" href="/transparansi" target="_blank" rel="noopener">
+                <span class="nav-index">05</span>
+                <span data-i18n="nav.public_board">Papan Jamaah</span>
+            </a>
+        </nav>
+    </div>
 
     <div class="sidebar-footer">
         {% if auth_user %}
-            <div class="user-card">
-                <strong class="user-name">{{ auth_user.full_name }}</strong>
-                <span class="user-role">{{ 'Ketua Takmir' if auth_user.role == 'chairman' else 'Sekretaris' }}</span>
+            <div class="user-telemetry">
+                <div class="user-telemetry-name">{{ auth_user.full_name }}</div>
+                <div class="user-telemetry-role">{{ 'CHAIRMAN // KETUA TAKMIR' if auth_user.role == 'chairman' else 'SECRETARY // SEKRETARIS' }}</div>
             </div>
             <form method="post" action="/logout">
                 <input type="hidden" name="_csrf" value="{{ csrf_token }}">
-                <button type="submit" class="btn btn-ghost btn-full">Keluar</button>
+                <button type="submit" class="btn btn-secondary" style="width: 100%;" data-i18n="nav.logout">Keluar</button>
             </form>
         {% endif %}
     </div>

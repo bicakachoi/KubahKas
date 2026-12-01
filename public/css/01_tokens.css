@@ -1,31 +1,115 @@
+/* ==========================================================================
+   KubahKas — 01_tokens.css
+   Biophilic Architectural Minimalism (Raw Limestone & Deep Obsidian Moss)
+   ========================================================================== */
+
 :root {
-    --bg-canvas: #F8FAFC;
-    --bg-surface: #FFFFFF;
-    --bg-subtle: #F1F5F9;
-    --border-subtle: #E2E8F0;
-    --border-strong: #CBD5E1;
+    /* Raw Limestone Palette (Light Mode — Default) */
+    --bg-canvas: #F4F3EF;
+    --bg-surface: #FAF9F6;
+    --bg-surface-elevated: #FFFFFF;
+    --bg-surface-sunken: #ECEAE4;
+    --bg-glass: rgba(250, 249, 246, 0.84);
 
-    --text-primary: #0F172A;
-    --text-muted: #475569;
-    --text-inverse: #FFFFFF;
+    --text-primary: #1A1C19;
+    --text-secondary: #3E443C;
+    --text-muted: #5F665D;
 
-    --accent-primary: #047857;
-    --accent-primary-hover: #065F46;
-    --accent-soft: #ECFDF5;
+    --accent-primary: #4A5D4E;
+    --accent-primary-hover: #3B4B3E;
+    --accent-primary-soft: rgba(74, 93, 78, 0.10);
+    --accent-secondary: #C8B69E;
+    --accent-secondary-soft: rgba(200, 182, 158, 0.22);
 
-    --color-income: #059669;
-    --color-expense: #B91C1C;
-    --color-warning: #B45309;
-    --color-warning-soft: #FFFBEB;
-    --color-danger-soft: #FEF2F2;
+    /* Semantic Status Tokens */
+    --status-success: #2F5E41;
+    --status-success-bg: rgba(47, 94, 65, 0.11);
+    --status-warning: #8C621D;
+    --status-warning-bg: rgba(140, 98, 29, 0.12);
+    --status-danger: #9B352D;
+    --status-danger-bg: rgba(155, 53, 45, 0.11);
+    --status-neutral: #585D56;
+    --status-neutral-bg: rgba(88, 93, 86, 0.11);
+    --badge-text: #2F4233;
 
-    --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    --radius-sm: 6px;
-    --radius-md: 10px;
-    --space-1: 4px;
-    --space-2: 8px;
-    --space-3: 12px;
-    --space-4: 16px;
-    --space-5: 24px;
-    --space-6: 32px;
+    /* Hairline & Tectonic Borders */
+    --border-hairline: rgba(26, 28, 25, 0.10);
+    --border-strong: rgba(26, 28, 25, 0.24);
+    --border-faint: rgba(26, 28, 25, 0.05);
+    --motif-stroke: rgba(74, 93, 78, 0.16);
+    --topo-stroke: rgba(26, 28, 25, 0.045);
+
+    /* Tectonic Radii */
+    --radius-xs: 2px;
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-pill: 999px;
+
+    /* Surface Elevation Tonal */
+    --elevation-1: 0 1px 2px rgba(26, 28, 25, 0.04), 0 0 0 1px var(--border-hairline);
+    --elevation-2: 0 6px 18px rgba(26, 28, 25, 0.06), 0 0 0 1px var(--border-hairline);
+    --elevation-3: 0 16px 36px rgba(26, 28, 25, 0.09), 0 0 0 1px var(--border-strong);
+
+    /* 4-Font Stack */
+    --font-display: 'Syne', system-ui, -apple-system, sans-serif;
+    --font-editorial: 'Instrument Serif', Georgia, serif;
+    --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* Fluid Typography Scale (clamp) */
+    --font-hero: clamp(2rem, 3.8vw, 3.35rem);
+    --font-title-lg: clamp(1.35rem, 2.2vw, 1.95rem);
+    --font-title-md: clamp(1.08rem, 1.5vw, 1.32rem);
+    --font-body-md: clamp(0.9rem, 0.96vw, 0.98rem);
+    --font-body-sm: clamp(0.8rem, 0.86vw, 0.86rem);
+    --font-mono-xs: clamp(0.68rem, 0.75vw, 0.74rem);
+    --leading-relaxed: 1.65;
+
+    /* Layout & Motion */
+    --sidebar-width: 268px;
+    --ease-scurve: cubic-bezier(0.4, 0, 0.2, 1);
+    --theme-wave-duration: 820ms;
+    --wave-x: 50%;
+    --wave-y: 50%;
+    --wave-r: 150vmax;
+}
+
+[data-theme="dark"] {
+    /* Deep Obsidian Moss Palette (Dark Mode) */
+    --bg-canvas: #0D110E;
+    --bg-surface: #141915;
+    --bg-surface-elevated: #1B221D;
+    --bg-surface-sunken: #090C0A;
+    --bg-glass: rgba(14, 19, 16, 0.84);
+
+    --text-primary: #F4F3EF;
+    --text-secondary: #C8CEC7;
+    --text-muted: #93A095;
+
+    --accent-primary: #75927A;
+    --accent-primary-hover: #89A88E;
+    --accent-primary-soft: rgba(117, 146, 122, 0.16);
+    --accent-secondary: #C8B69E;
+    --accent-secondary-soft: rgba(200, 182, 158, 0.14);
+
+    --status-success: #7AC493;
+    --status-success-bg: rgba(122, 196, 147, 0.14);
+    --status-warning: #E0B56B;
+    --status-warning-bg: rgba(224, 181, 107, 0.14);
+    --status-danger: #E07D73;
+    --status-danger-bg: rgba(224, 125, 115, 0.14);
+    --status-neutral: #9AA69C;
+    --status-neutral-bg: rgba(154, 166, 156, 0.14);
+    --badge-text: #B4CEB8;
+
+    --border-hairline: rgba(244, 243, 239, 0.10);
+    --border-strong: rgba(244, 243, 239, 0.22);
+    --border-faint: rgba(244, 243, 239, 0.05);
+    --motif-stroke: rgba(117, 146, 122, 0.22);
+    --topo-stroke: rgba(244, 243, 239, 0.04);
+
+    --elevation-1: 0 1px 2px rgba(0, 0, 0, 0.32), 0 0 0 1px var(--border-hairline);
+    --elevation-2: 0 10px 24px rgba(0, 0, 0, 0.42), 0 0 0 1px var(--border-hairline);
+    --elevation-3: 0 18px 42px rgba(0, 0, 0, 0.56), 0 0 0 1px var(--border-strong);
 }

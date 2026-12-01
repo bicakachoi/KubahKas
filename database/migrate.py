@@ -51,13 +51,13 @@ def run_migration() -> None:
 
             schema_files = sorted(settings.models_schema_dir.glob("*.sql"))
             for file_path in schema_files:
-                for stmt in _split_sql_statements(file_path.read_text(encoding="utf-8")):
+                for stmt in _split_sql_statements(file_path.read_text(encoding="utf-8-sig")):
                     cursor.execute(stmt)
                 print(f"[SCHEMA] {file_path.name}")
 
             seed_files = sorted((ROOT_DIR / "database" / "seeds").glob("*.sql"))
             for file_path in seed_files:
-                for stmt in _split_sql_statements(file_path.read_text(encoding="utf-8")):
+                for stmt in _split_sql_statements(file_path.read_text(encoding="utf-8-sig")):
                     cursor.execute(stmt)
                 print(f"[SEED]   {file_path.name}")
 

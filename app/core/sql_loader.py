@@ -31,6 +31,6 @@ class SqlLoader:
         if not candidate.is_relative_to(self._queries_dir) or not candidate.is_file():
             raise FileNotFoundError(f"Berkas kueri SQL tidak ditemukan: {key}")
 
-        sql = candidate.read_text(encoding="utf-8")
+        sql = candidate.read_text(encoding="utf-8-sig")
         self._cache[key] = sql
         return sql

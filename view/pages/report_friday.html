@@ -1,130 +1,232 @@
 {% extends "layouts/app.html" %}
 {% block content %}
-<section class="card no-print">
-    <form method="get" action="/reports" class="inline-filter-form">
-        <div class="field">
-            <label for="r_from">Dari Tanggal</label>
-            <input id="r_from" name="date_from" type="date" value="{{ bulletin.date_from }}">
-        </div>
-        <div class="field">
-            <label for="r_to">Sampai Tanggal</label>
-            <input id="r_to" name="date_to" type="date" value="{{ bulletin.date_to }}">
-        </div>
-        <button type="submit" class="btn btn-secondary">Tampilkan</button>
-        <button type="button" class="btn btn-primary" id="printReportBtn">Cetak Laporan Jumat</button>
-        <a class="btn btn-ghost" href="/reports/csv?date_from={{ bulletin.date_from }}&amp;date_to={{ bulletin.date_to }}">Unduh CSV</a>
-    </form>
-</section>
+<div style="display: flex; flex-direction: column; gap: 1.5rem;">
+    <section class="card reticle-frame no-print" data-motif="seal">
+        <form method="get" action="/reports" id="reportFilterForm" class="horizon-bar">
+            <input id="r_from" name="date_from" type="date" value="{{ bulletin.date_from }}" style="position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none;" tabindex="-1">
+            <input id="r_to" name="date_to" type="date" value="{{ bulletin.date_to }}" style="position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none;" tabindex="-1">
 
-<article class="card print-sheet">
-    <header class="print-header">
-        <h2>LAPORAN KEUANGAN PEKANAN MASJID</h2>
-        <p>{{ app_config.mosque_name }} · {{ app_config.mosque_address }}</p>
-        <p class="tabular">Periode: {{ bulletin.date_from }} s.d. {{ bulletin.date_to }}</p>
-    </header>
+            <div class="card-header" style="margin-bottom: 0; padding-bottom: 0.75rem;">
+                <span class="section-index-pill">04 // REPORTING HORIZON</span>
+                <div class="inline-actions">
+                    <a class="btn btn-secondary btn-sm" href="/reports/csv?date_from={{ bulletin.date_from }}&amp;date_to={{ bulletin.date_to }}" data-i18n="action.export_csv">Ekspor CSV</a>
+                    <button type="button" class="btn btn-primary btn-sm" id="printReportBtn" data-i18n="action.print">Cetak Buletin</button>
+                </div>
+            </div>
 
-    <div class="kpi-grid print-kpi">
-        <div class="kpi-card-plain">
-            <span>Total Pemasukan</span>
-            <strong class="tabular text-income">{{ bulletin.total_income | idr }}</strong>
-        </div>
-        <div class="kpi-card-plain">
-            <span>Total Pengeluaran</span>
-            <strong class="tabular text-expense">{{ bulletin.total_expense | idr }}</strong>
-        </div>
-        <div class="kpi-card-plain">
-            <span>Surplus / Defisit Pekan</span>
-            <strong class="tabular">{{ bulletin.net_weekly | idr }}</strong>
-        </div>
-        <div class="kpi-card-plain">
-            <span>Total Saldo Kas Masjid</span>
-            <strong class="tabular">{{ bulletin.total_balance | idr }}</strong>
-        </div>
-    </div>
+            <div class="horizon-bridge">
+                <button type="button" class="horizon-node" data-horizon-trigger="from">
+                    <span class="kpi-label">DARI TANGGAL</span>
+                    <span class="horizon-node-date tabular-nums" data-horizon-readout="from">{{ bulletin.date_from }}</span>
+                </button>
 
-    <div class="two-col-grid print-cols">
-        <section>
-            <h3>Rincian Pemasukan</h3>
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Tanggal</th>
-                        <th>Uraian</th>
-                        <th class="text-right">Nominal</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% if not bulletin.incomes %}
-                        <tr><td colspan="3" class="empty-cell">Tidak ada pemasukan.</td></tr>
-                    {% else %}
-                        {% for item in bulletin.incomes %}
-                            <tr>
-                                <td class="tabular">{{ item.tx_date }}</td>
-                                <td>{{ item.description }}</td>
-                                <td class="text-right tabular">{{ item.amount_idr | idr }}</td>
-                            </tr>
-                        {% endfor %}
-                    {% endif %}
-                </tbody>
-            </table>
-        </section>
+                <div class="horizon-span">
+                    <span class="node-connector"></span>
+                    <span class="section-index-pill" data-horizon-span>7 HARI</span>
+                    <span class="node-connector"></span>
+                </div>
 
-        <section>
-            <h3>Rincian Pengeluaran</h3>
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Tanggal</th>
-                        <th>Uraian</th>
-                        <th class="text-right">Nominal</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% if not bulletin.expenses %}
-                        <tr><td colspan="3" class="empty-cell">Tidak ada pengeluaran.</td></tr>
-                    {% else %}
-                        {% for item in bulletin.expenses %}
-                            <tr>
-                                <td class="tabular">{{ item.tx_date }}</td>
-                                <td>{{ item.description }}</td>
-                                <td class="text-right tabular">{{ item.amount_idr | idr }}</td>
-                            </tr>
-                        {% endfor %}
-                    {% endif %}
-                </tbody>
-            </table>
-        </section>
-    </div>
+                <button type="button" class="horizon-node" data-horizon-trigger="to">
+                    <span class="kpi-label">SAMPAI TANGGAL</span>
+                    <span class="horizon-node-date tabular-nums" data-horizon-readout="to">{{ bulletin.date_to }}</span>
+                </button>
+            </div>
 
-    <section class="print-funds">
-        <h3>Posisi Saldo Akhir per Kantong Dana</h3>
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Kantong Dana</th>
-                    <th class="text-right">Saldo Akhir</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for fund in bulletin.funds %}
-                    <tr>
-                        <td>{{ fund.name }}</td>
-                        <td class="text-right tabular"><strong>{{ fund.current_balance | idr }}</strong></td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+            <div style="display: flex; justify-content: flex-end;">
+                <div class="segmented-group" role="group" aria-label="Preset Rentang Tanggal">
+                    <button type="button" class="seg-btn" data-horizon-preset="7d">7 HARI</button>
+                    <button type="button" class="seg-btn" data-horizon-preset="prev7d">PEKAN LALU</button>
+                    <button type="button" class="seg-btn" data-horizon-preset="month">BULAN INI</button>
+                    <button type="button" class="seg-btn" data-horizon-preset="30d">30 HARI</button>
+                </div>
+            </div>
+        </form>
     </section>
 
-    <footer class="print-signatures">
-        <div>
-            <span>Mengetahui,</span>
-            <strong>Ketua Takmir</strong>
+    <article class="card official-doc">
+        <!-- Kop Dokumen Resmi -->
+        <header class="official-kop">
+            <div class="official-kop-seal" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                    <polygon points="12,2 19,9 19,21 5,21 5,9" stroke="currentColor" stroke-width="1.6"/>
+                    <circle cx="12" cy="14" r="3" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+            </div>
+            <div>
+                <div class="official-kop-org">DEWAN KEMAKMURAN MASJID (DKM)</div>
+                <div class="official-kop-name">{{ app_config.mosque_name | upper }}</div>
+                <div class="text-muted" style="font-size: 0.85rem;">{{ app_config.mosque_address }}</div>
+            </div>
+        </header>
+
+        <div class="official-doc-title">
+            <h2 data-i18n="report.title">LAPORAN KEUANGAN PEKANAN (BULETIN JUMAT)</h2>
+            <div class="official-meta-strip">
+                <span>NO: KK-REP/{{ bulletin.date_to | replace('-', '') }}</span>
+                <span>&bull;</span>
+                <span>PERIODE: {{ bulletin.date_from }} s.d. {{ bulletin.date_to }}</span>
+                <span>&bull;</span>
+                <span>MATA UANG: IDR</span>
+            </div>
         </div>
-        <div>
-            <span>Disusun oleh,</span>
-            <strong>Sekretaris</strong>
+
+        <!-- Ringkasan Eksekutif (Format Tabel Resmi) -->
+        <section style="margin-bottom: 1.35rem;">
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Total Pemasukan</th>
+                            <th>Total Pengeluaran</th>
+                            <th>Surplus / Defisit Bersih</th>
+                            <th class="num" data-i18n="dashboard.total_cash">Saldo Kas Terpadu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="mono tabular-nums text-success"><strong>{{ bulletin.total_income | idr }}</strong></td>
+                            <td class="mono tabular-nums text-danger"><strong>{{ bulletin.total_expense | idr }}</strong></td>
+                            <td class="mono tabular-nums"><strong>{{ bulletin.net_weekly | idr }}</strong></td>
+                            <td class="num mono tabular-nums"><strong>{{ bulletin.total_balance | idr }}</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Rincian Pemasukan & Pengeluaran -->
+        <section class="grid-2" style="margin-bottom: 1.25rem;">
+            <div>
+                <h3 class="official-section-title">I. RINCIAN PEMASUKAN</h3>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 36px;">No</th>
+                                <th data-i18n="table.date">Tanggal</th>
+                                <th data-i18n="table.description">Uraian</th>
+                                <th class="num" data-i18n="table.amount">Nominal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if not bulletin.incomes %}
+                                <tr><td colspan="4" class="text-muted" style="text-align: center;">Tidak ada pemasukan pada periode ini.</td></tr>
+                            {% else %}
+                                {% for item in bulletin.incomes %}
+                                    <tr>
+                                        <td class="mono tabular-nums">{{ loop.index }}</td>
+                                        <td class="mono tabular-nums">{{ item.tx_date }}</td>
+                                        <td>{{ item.description }}</td>
+                                        <td class="num mono tabular-nums text-success">{{ item.amount_idr | idr }}</td>
+                                    </tr>
+                                {% endfor %}
+                            {% endif %}
+                        </tbody>
+                        <tfoot>
+                            <tr style="background: var(--bg-surface-sunken); font-weight: 700;">
+                                <td colspan="3">Jumlah Pemasukan</td>
+                                <td class="num mono tabular-nums text-success">{{ bulletin.total_income | idr }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="official-section-title">II. RINCIAN PENGELUARAN</h3>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 36px;">No</th>
+                                <th data-i18n="table.date">Tanggal</th>
+                                <th data-i18n="table.description">Uraian</th>
+                                <th class="num" data-i18n="table.amount">Nominal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if not bulletin.expenses %}
+                                <tr><td colspan="4" class="text-muted" style="text-align: center;">Tidak ada pengeluaran pada periode ini.</td></tr>
+                            {% else %}
+                                {% for item in bulletin.expenses %}
+                                    <tr>
+                                        <td class="mono tabular-nums">{{ loop.index }}</td>
+                                        <td class="mono tabular-nums">{{ item.tx_date }}</td>
+                                        <td>{{ item.description }}</td>
+                                        <td class="num mono tabular-nums text-danger">{{ item.amount_idr | idr }}</td>
+                                    </tr>
+                                {% endfor %}
+                            {% endif %}
+                        </tbody>
+                        <tfoot>
+                            <tr style="background: var(--bg-surface-sunken); font-weight: 700;">
+                                <td colspan="3">Jumlah Pengeluaran</td>
+                                <td class="num mono tabular-nums text-danger">{{ bulletin.total_expense | idr }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Posisi Saldo Kantong Dana -->
+        <section style="margin-bottom: 1.75rem;">
+            <h3 class="official-section-title">III. POSISI SALDO AKHIR PER KANTONG DANA</h3>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 36px;">No</th>
+                            <th data-i18n="table.fund">Kantong Dana</th>
+                            <th class="num">Saldo Akhir</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fund in bulletin.funds %}
+                            <tr>
+                                <td class="mono tabular-nums">{{ loop.index }}</td>
+                                <td>{{ fund.name }}</td>
+                                <td class="num mono tabular-nums"><strong>{{ fund.current_balance | idr }}</strong></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr style="background: var(--bg-surface-sunken); font-weight: 700;">
+                            <td colspan="2">Total Saldo Kas Terpadu</td>
+                            <td class="num mono tabular-nums">{{ bulletin.total_balance | idr }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+        <!-- Pengesahan Resmi -->
+        <div class="official-sign-date">
+            {{ app_config.mosque_name }}, <span class="mono tabular-nums">{{ bulletin.date_to }}</span>
         </div>
-    </footer>
-</article>
+
+        <footer class="official-sign-grid">
+            <div>
+                <div class="text-muted">Mengetahui,</div>
+                <div style="font-weight: 600;">Ketua Takmir</div>
+                <div class="official-sign-line"></div>
+                <div class="mono card-tag">TANDA TANGAN &amp; STEMPEL DKM</div>
+            </div>
+            <div>
+                <div class="text-muted">Disusun oleh,</div>
+                <div style="font-weight: 600;">Sekretaris / Bendahara</div>
+                <div class="official-sign-line"></div>
+                <div class="mono card-tag">PENANGGUNG JAWAB PELAPORAN</div>
+            </div>
+        </footer>
+
+        <div class="qr-verify-bar" data-qr-box>
+            <div data-qr-svg></div>
+            <div>
+                <div class="kpi-label">VERIFIKASI TRANSPARANSI DIGITAL JAMAAH</div>
+                <div class="mono card-tag" data-qr-url style="white-space: nowrap;">/transparansi</div>
+            </div>
+        </div>
+    </article>
+</div>
 {% endblock %}

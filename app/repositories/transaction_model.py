@@ -24,8 +24,8 @@ class TransactionModel:
         tx_type = str(f.get("tx_type") or "")
         fund_id = int(f.get("fund_id") or 0)
         status = str(f.get("status") or "")
-        date_from = str(f.get("date_from") or "")
-        date_to = str(f.get("date_to") or "")
+        date_from = str(f.get("date_from") or "").strip() or None
+        date_to = str(f.get("date_to") or "").strip() or None
 
         return self._db.fetch_all(
             self._sql.load("transactions/list_filtered"),
@@ -36,9 +36,9 @@ class TransactionModel:
                 "fund_id": fund_id,
                 "all_statuses": 1 if status == "" else 0,
                 "status": status,
-                "all_date_from": 1 if date_from == "" else 0,
+                "all_date_from": 1 if date_from is None else 0,
                 "date_from": date_from,
-                "all_date_to": 1 if date_to == "" else 0,
+                "all_date_to": 1 if date_to is None else 0,
                 "date_to": date_to,
                 "limit_rows": max(1, min(500, int(limit))),
             },

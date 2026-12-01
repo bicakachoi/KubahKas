@@ -1,0 +1,29 @@
+/* ==========================================================================
+   KubahKas — 06_motion.css
+   S-Curve Micro-Interactions & Reduced Motion Accessibility
+   ========================================================================== */
+
+.reveal-stagger {
+    animation: kubahkas-fade-up 420ms var(--ease-scurve) both;
+}
+
+@keyframes kubahkas-fade-up {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 8px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

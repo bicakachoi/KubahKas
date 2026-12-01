@@ -1,42 +1,124 @@
+/* ==========================================================================
+   KubahKas — 05_print.css
+   Clean 1-Page A4 Official Report Print Stylesheet (Borderless Page Frame)
+   ========================================================================== */
+
+@page {
+    size: A4 portrait;
+    margin: 12mm 15mm;
+}
+
 @media print {
-    @page {
-        size: A4 portrait;
-        margin: 14mm;
+    :root,
+    [data-theme="dark"] {
+        --bg-canvas: #FFFFFF;
+        --bg-surface: #FFFFFF;
+        --bg-surface-elevated: #FFFFFF;
+        --bg-surface-sunken: #F4F4F4;
+        --text-primary: #111111;
+        --text-secondary: #222222;
+        --text-muted: #444444;
+        --border-hairline: #999999;
+        --border-strong: #222222;
     }
 
-    body,
-    .app-body {
-        background-color: #FFFFFF;
-        color: #000000;
-        font-size: 12px;
+    body {
+        background: #FFFFFF !important;
+        color: #111111 !important;
+        font-size: 9.5pt;
+        line-height: 1.38;
     }
 
-    .no-print {
+    .no-print,
+    .sidebar,
+    .sidebar-backdrop,
+    .telemetry-bar,
+    .topo-backdrop,
+    .motif-layer,
+    .header-actions,
+    .page-header,
+    .reticle-frame::before,
+    .reticle-frame::after {
         display: none !important;
     }
 
-    .main-content {
-        max-width: 100%;
-        padding: 0;
-        margin: 0;
+    .app-shell {
+        display: block !important;
     }
 
-    .card,
-    .print-sheet {
-        border: none;
-        padding: 0;
+    .main-content,
+    .public-shell {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        gap: 0 !important;
     }
 
-    .print-kpi {
-        grid-template-columns: repeat(4, 1fr);
+    .card.official-doc,
+    .official-doc {
+        padding: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: #FFFFFF !important;
     }
 
-    .print-cols {
-        grid-template-columns: repeat(2, 1fr);
+    .official-kop {
+        padding-bottom: 0.65rem !important;
+        margin-bottom: 0.8rem !important;
+        border-bottom: 3px double #111111 !important;
     }
 
-    .text-income,
-    .text-expense {
-        color: #000000;
+    .official-doc-title {
+        margin-bottom: 0.85rem !important;
+    }
+
+    .official-section-title {
+        font-size: 9.5pt !important;
+        margin-bottom: 0.35rem !important;
+        padding-bottom: 0.2rem !important;
+        border-bottom: 1px solid #222222 !important;
+    }
+
+    .table-wrap {
+        border: 1px solid #222222 !important;
+        border-radius: 0 !important;
+    }
+
+    .data-table th,
+    .data-table td {
+        border: 1px solid #888888 !important;
+        padding: 4px 7px !important;
+        font-size: 8.8pt !important;
+    }
+
+    .data-table th {
+        background: #EFEFEF !important;
+        color: #111111 !important;
+    }
+
+    .official-sign-date {
+        margin-top: 0.75rem !important;
+        margin-bottom: 0.45rem !important;
+        font-size: 9pt !important;
+    }
+
+    .official-sign-grid {
+        gap: 1.5rem !important;
+        padding-top: 0.5rem !important;
+        border-top: 0 !important;
+        break-inside: avoid;
+    }
+
+    .official-sign-line {
+        margin: 2.6rem auto 0.3rem !important;
+        border-bottom: 1px solid #111111 !important;
+    }
+
+    .qr-verify-bar {
+        margin-top: 0.75rem !important;
+        padding-top: 0.5rem !important;
+        break-inside: avoid;
     }
 }
