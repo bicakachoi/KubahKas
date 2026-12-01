@@ -518,6 +518,7 @@
 .cmd-list {
     max-height: 360px;
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 0.45rem;
     display: flex;
     flex-direction: column;
@@ -1434,4 +1435,89 @@ body.kiosk-active .public-shell {
     padding: 6px;
     border: 1px solid var(--border-strong);
     flex-shrink: 0;
+}
+
+
+/* ==========================================================================
+   Abstract Security Audit Stream
+   ========================================================================== */
+.audit-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-hairline);
+}
+
+.audit-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+}
+
+.audit-stream {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding-left: 1.15rem;
+}
+
+.audit-stream::before {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 10px;
+    bottom: 10px;
+    width: 1px;
+    background: var(--border-strong);
+}
+
+.audit-node {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    transition: background-color 150ms var(--ease-scurve), border-color 150ms var(--ease-scurve);
+    flex-wrap: wrap;
+}
+
+.audit-node:hover {
+    background: var(--bg-surface-sunken);
+    border-color: var(--border-hairline);
+}
+
+.audit-dot {
+    position: absolute;
+    left: -1.15rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--bg-surface-elevated);
+    border: 2px solid var(--accent-primary);
+}
+
+.audit-node-main {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+
+.audit-node-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
 }

@@ -45,6 +45,10 @@ class SmoothScroller {
 
     onWheel(event) {
         if (this.locked) {
+            const insideScrollable = event.target?.closest?.('.cmd-list, [data-scroll-allow]');
+            if (insideScrollable) {
+                return;
+            }
             event.preventDefault();
             return;
         }
@@ -123,11 +127,13 @@ class SmoothScroller {
         this.locked = true;
         this.stopAnimation();
         document.documentElement.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden';
     }
 
     unlock() {
         this.locked = false;
         document.documentElement.style.overflow = '';
+        document.body.style.overflow = '';
         this.currentY = window.scrollY;
         this.targetY = this.currentY;
     }

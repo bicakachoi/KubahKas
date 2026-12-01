@@ -3,7 +3,7 @@
  * Zero-dependency keyboard-first navigation & quick actions
  */
 
-import { smoothScroller } from '../core/smoothScroller.js';
+import { smoothScroller } from '../core/smoothScroller.js?v=20261225';
 import { applyLanguage } from '../core/i18nEngine.js';
 
 const COMMANDS = [
@@ -59,6 +59,7 @@ export function initCommandPalette() {
                 <span class="mono card-tag">${cmd.hint}</span>
             </button>
         `).join('');
+        listEl.querySelector('.cmd-item.is-active')?.scrollIntoView({ block: 'nearest' });
     };
 
     const open = () => {

@@ -152,22 +152,49 @@
     </section>
 
     <section class="card reticle-frame" data-motif="seal" data-audit-widget data-audit-total="{{ audit_meta.total if audit_meta else 0 }}" data-audit-pages="{{ audit_meta.total_pages if audit_meta else 1 }}">
-        <div class="card-header" style="flex-wrap: wrap;">
+        <div class="audit-toolbar">
             <div class="inline-actions">
                 <h2 class="card-title">Log Audit Aktivitas</h2>
                 <span class="section-index-pill" data-audit-total-badge>{{ audit_meta.total if audit_meta else (audit_logs | length) }} EVENTS</span>
             </div>
-            <div class="inline-actions" style="flex-wrap: wrap;">
-                <input type="search" class="form-input" style="width: min(220px, 100%); padding: 0.34rem 0.65rem;" data-audit-search placeholder="Cari aksi / pelaku / IP..." aria-label="Cari log audit">
+            <div class="audit-controls">
+                <input type="search" class="form-input" style="width: 195px; padding: 0.32rem 0.6rem;" data-audit-search placeholder="Cari aksi / pelaku / IP..." aria-label="Cari log audit">
                 <div class="segmented-group" role="group" aria-label="Filter Kategori Audit">
                     <button type="button" class="seg-btn is-active" data-audit-cat="">ALL</button>
                     <button type="button" class="seg-btn" data-audit-cat="tx_">TX</button>
                     <button type="button" class="seg-btn" data-audit-cat="period_">PERIOD</button>
                     <button type="button" class="seg-btn" data-audit-cat="auth_">AUTH</button>
                 </div>
+                <div class="segmented-group" role="group" aria-label="Mode Tampilan Audit">
+                    <button type="button" class="seg-btn is-active" data-audit-view="stream">STREAM</button>
+                    <button type="button" class="seg-btn" data-audit-view="table">TABLE</button>
+                </div>
             </div>
         </div>
-        <div class="table-wrap">
+
+        <div class="audit-stream" data-audit-stream>
+            {% if not audit_logs %}
+                <div class="text-muted" style="padding: 1rem 0;">Belum ada catatan audit.</div>
+            {% else %}
+                {% for log in audit_logs %}
+                    <div class="audit-node">
+                        <span class="audit-dot" aria-hidden="true"></span>
+                        <div class="audit-node-main">
+                            <span class="badge badge-neutral">{{ log.action }}</span>
+                            <strong>{{ log.actor_name or 'Sistem' }}</strong>
+                            <span class="mono card-tag">{{ log.entity_table }} #{{ log.entity_id }}</span>
+                        </div>
+                        <div class="audit-node-meta">
+                            <span>{{ log.ip_address }}</span>
+                            <span>&bull;</span>
+                            <span class="tabular-nums">{{ log.created_at }}</span>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        <div class="table-wrap is-hidden" data-audit-table-wrap>
             <table class="data-table">
                 <thead>
                     <tr>

@@ -166,6 +166,9 @@ export function initCalculatorLive() {
     if (auditWidget) {
         const searchInput = auditWidget.querySelector('[data-audit-search]');
         const catBtns = auditWidget.querySelectorAll('[data-audit-cat]');
+        const viewBtns = auditWidget.querySelectorAll('[data-audit-view]');
+        const streamEl = auditWidget.querySelector('[data-audit-stream]');
+        const tableWrap = auditWidget.querySelector('[data-audit-table-wrap]');
         const tbody = auditWidget.querySelector('[data-audit-tbody]');
         const totalBadge = auditWidget.querySelector('[data-audit-total-badge]');
         const pageInfo = auditWidget.querySelector('[data-audit-page-info]');
@@ -206,6 +209,28 @@ export function initCalculatorLive() {
                 if (prevBtn) prevBtn.disabled = data.page <= 1;
                 if (nextBtn) nextBtn.disabled = data.page >= data.total_pages;
 
+                if (streamEl) {
+                    if (!data.items.length) {
+                        streamEl.innerHTML = '<div class="text-muted" style="padding: 1rem 0;">Tidak ada catatan audit yang cocok.</div>';
+                    } else {
+                        streamEl.innerHTML = data.items.map((log) => `
+                            <div class="audit-node">
+                                <span class="audit-dot" aria-hidden="true"></span>
+                                <div class="audit-node-main">
+                                    <span class="badge badge-neutral">${escapeHtml(log.action)}</span>
+                                    <strong>${escapeHtml(log.actor_name || 'Sistem')}</strong>
+                                    <span class="mono card-tag">${escapeHtml(log.entity_table)} #${escapeHtml(log.entity_id)}</span>
+                                </div>
+                                <div class="audit-node-meta">
+                                    <span>${escapeHtml(log.ip_address)}</span>
+                                    <span>&bull;</span>
+                                    <span class="tabular-nums">${escapeHtml(log.created_at)}</span>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                }
+
                 if (tbody) {
                     if (!data.items.length) {
                         tbody.innerHTML = '<tr><td colspan="5" class="text-muted" style="text-align: center; padding: 1.25rem;">Tidak ada catatan audit yang cocok.</td></tr>';
@@ -239,6 +264,15 @@ export function initCalculatorLive() {
                 state.category = btn.dataset.auditCat || '';
                 state.page = 1;
                 fetchAuditPage();
+            });
+        }
+
+        for (const vBtn of viewBtns) {
+            vBtn.addEventListener('click', () => {
+                const mode = vBtn.dataset.auditView;
+                for (const b of viewBtns) b.classList.toggle('is-active', b === vBtn);
+                streamEl?.classList.toggle('is-hidden', mode === 'table');
+                tableWrap?.classList.toggle('is-hidden', mode !== 'table');
             });
         }
 
