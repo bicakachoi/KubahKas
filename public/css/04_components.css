@@ -93,7 +93,7 @@
     z-index: 0;
 }
 
-.card > *:not(.motif-layer) {
+.card>*:not(.motif-layer) {
     position: relative;
     z-index: 1;
 }
@@ -152,9 +152,9 @@
     font-weight: 600;
     border: 1px solid transparent;
     transition: background-color 180ms var(--ease-scurve),
-                border-color 180ms var(--ease-scurve),
-                color 180ms var(--ease-scurve),
-                transform 140ms var(--ease-scurve);
+        border-color 180ms var(--ease-scurve),
+        color 180ms var(--ease-scurve),
+        transform 140ms var(--ease-scurve);
     white-space: nowrap;
 }
 
@@ -768,6 +768,7 @@ body.kiosk-active .public-shell {
         opacity: 0;
         transform: translate3d(16px, 0, 0);
     }
+
     to {
         opacity: 1;
         transform: translate3d(0, 0, 0);
@@ -909,6 +910,7 @@ body.kiosk-active .public-shell {
     .wizard-rail {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
     .mode-cards {
         grid-template-columns: 1fr;
     }
@@ -1258,6 +1260,7 @@ body.kiosk-active .public-shell {
 .official-doc {
     padding: clamp(2rem, 4vw, 3.25rem);
     background: var(--bg-surface-elevated);
+    font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
 }
 
 .official-kop {
@@ -1279,33 +1282,34 @@ body.kiosk-active .public-shell {
 }
 
 .official-kop-org {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
+    font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-muted);
 }
 
 .official-kop-name {
-    font-family: var(--font-display);
-    font-size: clamp(1.25rem, 2.2vw, 1.6rem);
-    font-weight: 800;
-    letter-spacing: -0.02em;
+    font-family: 'Times New Roman', Times, Georgia, serif;
+    font-size: clamp(1.3rem, 2.3vw, 1.7rem);
+    font-weight: 700;
+    letter-spacing: 0.01em;
     line-height: 1.18;
     text-transform: uppercase;
 }
 
 .official-doc-control {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    line-height: 1.55;
+    font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+    font-size: 0.8rem;
+    line-height: 1.5;
     text-align: right;
     color: var(--text-secondary);
     flex-shrink: 0;
 }
 
 .official-doc-control-id {
-    font-size: 0.92rem;
+    font-size: 0.96rem;
     font-weight: 700;
     color: var(--text-primary);
     margin-bottom: 0.15rem;
@@ -1315,17 +1319,18 @@ body.kiosk-active .public-shell {
     padding: 0.95rem 1.2rem;
     background: var(--bg-surface-sunken);
     border: 1px solid var(--border-hairline);
-    font-size: 0.88rem;
-    line-height: 1.65;
+    font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+    font-size: 0.92rem;
+    line-height: 1.6;
     color: var(--text-secondary);
     margin-bottom: 1.75rem;
 }
 
 .official-section-title {
-    font-family: var(--font-display);
-    font-size: 0.92rem;
+    font-family: 'Times New Roman', Times, Georgia, serif;
+    font-size: 1rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
     text-transform: uppercase;
     margin-top: 0.25rem;
     margin-bottom: 0.65rem;
@@ -1340,12 +1345,19 @@ body.kiosk-active .public-shell {
 }
 
 .official-doc .data-table th {
+    font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
     background: var(--bg-surface-sunken);
     border: 1px solid var(--border-hairline);
     padding: 0.58rem 0.85rem;
-    font-size: 0.74rem;
+    font-size: 0.82rem;
+    font-weight: 700;
     color: var(--text-primary);
     white-space: normal;
+}
+
+.official-doc .data-table td,
+.official-doc .mono {
+    font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
 }
 
 .official-doc .data-table td {
@@ -1368,55 +1380,58 @@ body.kiosk-active .public-shell {
 .official-sign-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2rem;
-    margin-top: 2rem;
+    gap: 2.25rem;
+    margin-top: 2.75rem;
 }
 
 @media (max-width: 720px) {
     .official-kop {
         flex-direction: column;
     }
+
     .official-doc-control {
         text-align: left;
     }
+
     .official-sign-grid {
         grid-template-columns: 1fr;
     }
 }
 
 .official-sign-role {
-    font-size: 0.82rem;
-    color: var(--text-muted);
-    margin-bottom: 3.5rem;
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+    margin-bottom: 5rem;
 }
 
 .official-sign-name {
     font-weight: 700;
-    font-size: 0.92rem;
+    font-size: 0.96rem;
+    color: var(--text-primary);
 }
 
 .official-sign-sig {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+    font-size: 0.76rem;
     color: var(--text-muted);
-    margin-top: 0.15rem;
+    margin-top: 0.2rem;
 }
 
 .qr-verify-bar {
-    margin-top: 1.75rem;
-    padding-top: 1.15rem;
-    border-top: 1px solid var(--border-hairline);
+    margin-top: 2.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-strong);
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 1.25rem;
     flex-wrap: wrap;
 }
 
 .qr-verify-bar svg {
-    width: 60px;
-    height: 60px;
+    width: 96px;
+    height: 96px;
     background: #FFFFFF;
-    padding: 4px;
-    border: 1px solid var(--border-hairline);
+    padding: 6px;
+    border: 1px solid var(--border-strong);
     flex-shrink: 0;
 }
