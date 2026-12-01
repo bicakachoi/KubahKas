@@ -1521,3 +1521,115 @@ body.kiosk-active .public-shell {
     font-size: 0.72rem;
     color: var(--text-muted);
 }
+
+
+/* ==========================================================================
+   Notification Center Drawer & Alert Pill
+   ========================================================================== */
+.notif-badge-num {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    padding: 0.1rem 0.36rem;
+    border-radius: var(--radius-xs);
+    background: var(--bg-surface-sunken);
+    color: var(--text-muted);
+}
+
+.notif-badge-num.is-nonzero {
+    background: var(--accent-primary);
+    color: #FAF9F6;
+}
+
+.notif-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9100;
+    background: rgba(13, 17, 14, 0.5);
+    backdrop-filter: blur(4px);
+    display: none;
+}
+
+.notif-backdrop.is-open {
+    display: block;
+}
+
+.notif-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(420px, 94vw);
+    z-index: 9200;
+    background: var(--bg-surface-elevated);
+    border-left: 1px solid var(--border-strong);
+    box-shadow: var(--elevation-3);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(105%);
+    transition: transform 260ms var(--ease-scurve);
+}
+
+.notif-drawer.is-open {
+    transform: translateX(0);
+}
+
+.notif-drawer-head {
+    padding: 1.1rem 1.25rem;
+    border-bottom: 1px solid var(--border-hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.notif-drawer-actions {
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--border-hairline);
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.notif-list {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.85rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.notif-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.78rem 0.9rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface-sunken);
+    border: 1px solid var(--border-hairline);
+    transition: border-color 150ms var(--ease-scurve);
+}
+
+.notif-item.is-unread {
+    background: var(--bg-surface);
+    border-color: var(--accent-primary);
+}
+
+.notif-item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.notif-item-title {
+    font-weight: 700;
+    font-size: 0.88rem;
+}
+
+.notif-item-body {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    line-height: 1.45;
+}

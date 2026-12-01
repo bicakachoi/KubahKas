@@ -15,6 +15,7 @@ from app.repositories.transaction_model import TransactionModel
 from app.schemas.transaction import TransactionInput
 from app.services.audit_service import AuditService
 from app.services.fund_calculator_service import DomainError, FundCalculatorService
+from app.services.notification_service import NotificationService
 
 
 def detect_receipt_extension(raw_bytes: bytes) -> str | None:
@@ -38,6 +39,7 @@ class LedgerService:
         calculator: FundCalculatorService,
         audit: AuditService,
         settings: Settings,
+        notifications: NotificationService | None = None,
     ) -> None:
         self._db = db
         self._transactions = transactions
@@ -46,6 +48,7 @@ class LedgerService:
         self._calculator = calculator
         self._audit = audit
         self._settings = settings
+        self._notifications = notifications
 
     def record(
         self,
@@ -119,6 +122,15 @@ class LedgerService:
 
             created = self._transactions.find_by_id(tx_id)
             self._audit.log(int(actor["id"]), "transaction.create", "transactions", tx_id, None, created, ip_address)
+            if status == "pending_approval" and self._notifications is not None:
+                self._notifications.notify_role(
+                    "chairman",
+                    "TX_PENDING_APPROVAL",
+                    f"Pengajuan Pengeluaran {tx_number}",
+                    f"{actor['full_name']} mengajukan pengeluaran Rp {payload.amount_idr:,} ({payload.description}).".replace(",", "."),
+                    target_url="/transactions",
+                    severity="warning",
+                )
             return created or {"id": tx_id, "status": status, "tx_number": tx_number}
 
     def approve(self, tx_id: int, chairman: dict[str, Any], ip_address: str = "127.0.0.1") -> None:
@@ -147,6 +159,15 @@ class LedgerService:
             )
             after = self._transactions.find_by_id(tx_id)
             self._audit.log(int(chairman["id"]), "transaction.approve", "transactions", tx_id, tx, after, ip_address)
+            if self._notifications is not None and tx.get("created_by") is not None:
+                self._notifications.notify_user(
+                    int(tx["created_by"]),
+                    "TX_APPROVED",
+                    f"Pengajuan {tx['tx_number']} Disetujui",
+                    f"Ketua Takmir menyetujui pengeluaran sebesar Rp {int(tx['amount_idr']):,}.".replace(",", "."),
+                    target_url="/transactions",
+                    severity="info",
+                )
 
     def reject(self, tx_id: int, chairman: dict[str, Any], reason: str, ip_address: str = "127.0.0.1") -> None:
         if chairman["role"] != "chairman":
@@ -163,6 +184,15 @@ class LedgerService:
             self._transactions.update_status(tx_id, "rejected", int(chairman["id"]), now, clean_reason[:255])
             after = self._transactions.find_by_id(tx_id)
             self._audit.log(int(chairman["id"]), "transaction.reject", "transactions", tx_id, tx, after, ip_address)
+            if self._notifications is not None and tx.get("created_by") is not None:
+                self._notifications.notify_user(
+                    int(tx["created_by"]),
+                    "TX_REJECTED",
+                    f"Pengajuan {tx['tx_number']} Ditolak",
+                    f"Alasan: {clean_reason[:180]}",
+                    target_url="/transactions",
+                    severity="critical",
+                )
 
     def reverse(
         self,
@@ -233,6 +263,15 @@ class LedgerService:
 
             rev_row = self._transactions.find_by_id(rev_id)
             self._audit.log(int(actor["id"]), "transaction.reverse", "transactions", tx_id, tx, rev_row, ip_address)
+            if self._notifications is not None:
+                self._notifications.notify_role(
+                    "chairman",
+                    "TX_REVERSED",
+                    f"Koreksi / Reversal {tx['tx_number']}",
+                    f"{actor['full_name']} membuat entri pembalik ({rev_number}).",
+                    target_url="/transactions",
+                    severity="warning",
+                )
             return rev_row or {"id": rev_id, "tx_number": rev_number}
 
     def _apply_account_balance(

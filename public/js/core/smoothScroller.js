@@ -45,7 +45,7 @@ class SmoothScroller {
 
     onWheel(event) {
         if (this.locked) {
-            const insideScrollable = event.target?.closest?.('.cmd-list, [data-scroll-allow]');
+            const insideScrollable = event.target?.closest?.('.cmd-list, .notif-list, [data-scroll-allow]');
             if (insideScrollable) {
                 return;
             }

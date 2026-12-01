@@ -16,6 +16,7 @@ from app.repositories.account_model import AccountModel
 from app.repositories.audit_model import AuditModel
 from app.repositories.category_model import CategoryModel
 from app.repositories.fund_model import FundModel
+from app.repositories.notification_model import NotificationModel
 from app.repositories.period_lock_model import PeriodLockModel
 from app.repositories.report_model import ReportModel
 from app.repositories.transaction_model import TransactionModel
@@ -23,6 +24,7 @@ from app.repositories.user_model import UserModel
 from app.services.audit_service import AuditService
 from app.services.fund_calculator_service import FundCalculatorService
 from app.services.ledger_service import LedgerService
+from app.services.notification_service import NotificationService
 from app.services.reconciliation_service import ReconciliationService
 from app.services.report_export_service import ReportExportService
 
@@ -50,8 +52,10 @@ class AppContainer:
         self.transactions = TransactionModel(self.db, self.sql)
         self.reports = ReportModel(self.db, self.sql)
         self.audits = AuditModel(self.db, self.sql)
+        self.notifications = NotificationModel(self.db, self.sql)
 
         self.audit_service = AuditService(self.audits)
+        self.notification_service = NotificationService(self.notifications)
         self.calculator_service = FundCalculatorService(self.funds, self.accounts)
         self.ledger_service = LedgerService(
             self.db,
@@ -61,12 +65,14 @@ class AppContainer:
             self.calculator_service,
             self.audit_service,
             settings,
+            self.notification_service,
         )
         self.reconciliation_service = ReconciliationService(
             self.db,
             self.period_locks,
             self.accounts,
             self.audit_service,
+            self.notification_service,
         )
         self.report_service = ReportExportService(
             self.reports,

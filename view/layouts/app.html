@@ -23,7 +23,7 @@
     <link rel="stylesheet" href="/public/css/01_tokens.css?v=20261207">
     <link rel="stylesheet" href="/public/css/02_reset.css?v=20261207">
     <link rel="stylesheet" href="/public/css/03_layout.css?v=20261207">
-    <link rel="stylesheet" href="/public/css/04_components.css?v=20261225">
+    <link rel="stylesheet" href="/public/css/04_components.css?v=20261226">
     <link rel="stylesheet" href="/public/css/06_motion.css?v=20261215">
     <link rel="stylesheet" href="/public/css/05_print.css?v=20261222" media="print">
 </head>
@@ -63,6 +63,10 @@
                 </div>
 
                 <div class="utility-controls">
+                    <button type="button" class="theme-toggle" data-notif-trigger title="Pusat Notifikasi & Device Alerts">
+                        <span>ALERTS</span>
+                        <span class="notif-badge-num" data-notif-count>0</span>
+                    </button>
                     <button type="button" class="theme-toggle" data-cmd-trigger title="Command Palette (Ctrl+K)">
                         <span>CMD</span>
                         <span class="card-tag">Ctrl+K</span>
@@ -101,7 +105,28 @@
             </section>
         </main>
     </div>
-    <script type="module" src="/public/js/main.js?v=20261225"></script>
+
+    <!-- Notification Center Slide Drawer -->
+    <div class="notif-backdrop no-print" data-notif-backdrop></div>
+    <aside class="notif-drawer no-print" data-notif-drawer data-csrf="{{ csrf_token }}" aria-label="Pusat Notifikasi">
+        <div class="notif-drawer-head">
+            <div>
+                <div class="kpi-label">STAKEHOLDER // DEVICE ALERTS</div>
+                <strong class="card-title">Pusat Notifikasi</strong>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" data-notif-close>ESC</button>
+        </div>
+        <div class="notif-drawer-actions">
+            <button type="button" class="btn btn-primary btn-sm" data-notif-permission>ENABLE DEVICE ALERTS</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-notif-test>Test Device Alert</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-notif-read-all>Tandai Dibaca</button>
+        </div>
+        <div class="notif-list" data-notif-list>
+            <div class="cmd-empty mono">MEMUAT NOTIFIKASI...</div>
+        </div>
+    </aside>
+
+    <script type="module" src="/public/js/main.js?v=20261226"></script>
 </body>
 
 </html>

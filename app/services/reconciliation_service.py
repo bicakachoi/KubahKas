@@ -11,6 +11,7 @@ from app.repositories.period_lock_model import PeriodLockModel
 from app.schemas.reconciliation import PeriodLockInput
 from app.services.audit_service import AuditService
 from app.services.fund_calculator_service import DomainError
+from app.services.notification_service import NotificationService
 
 
 class ReconciliationService:
@@ -20,11 +21,13 @@ class ReconciliationService:
         period_locks: PeriodLockModel,
         accounts: AccountModel,
         audit: AuditService,
+        notifications: NotificationService | None = None,
     ) -> None:
         self._db = db
         self._period_locks = period_locks
         self._accounts = accounts
         self._audit = audit
+        self._notifications = notifications
 
     def preview_period(self, period_ym: str) -> dict[str, Any]:
         start_date, end_date = self._period_bounds(period_ym)
@@ -113,6 +116,25 @@ class ReconciliationService:
                     },
                     ip_address,
                 )
+
+            if self._notifications is not None:
+                self._notifications.notify_role(
+                    "secretary",
+                    "PERIOD_LOCKED",
+                    f"Periode {payload.period_ym} Dikunci",
+                    "Ketua Takmir telah mengunci buku besar periode ini.",
+                    target_url=f"/calculations?period={payload.period_ym}",
+                    severity="info",
+                )
+                if discrepancy != 0:
+                    self._notifications.notify_role(
+                        "chairman",
+                        "PERIOD_DISCREPANCY",
+                        f"Selisih Rekonsiliasi {payload.period_ym}",
+                        f"Tercatat selisih rekonsiliasi sebesar Rp {discrepancy:,}.".replace(",", "."),
+                        target_url=f"/calculations?period={payload.period_ym}",
+                        severity="critical",
+                    )
 
         return discrepancy
 
