@@ -1279,31 +1279,59 @@ body.kiosk-active .public-shell {
 
 .official-doc-control {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
-    border: 1px solid var(--border-strong);
+    font-size: 0.72rem;
+    border: 0;
     border-collapse: collapse;
     min-width: 240px;
 }
 
 .official-doc-control td {
-    padding: 0.25rem 0.55rem;
-    border: 1px solid var(--border-hairline);
+    padding: 0.16rem 0.45rem;
+    border: 0;
 }
 
 .official-doc-control td:first-child {
     color: var(--text-muted);
-    background: var(--bg-surface-sunken);
+    background: transparent;
     font-weight: 600;
+    padding-left: 0;
 }
 
 .official-letter-note {
-    padding: 0.85rem 1rem;
-    background: var(--bg-surface-sunken);
-    border: 1px solid var(--border-hairline);
-    font-size: 0.86rem;
-    line-height: 1.55;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    font-size: 0.88rem;
+    line-height: 1.6;
     color: var(--text-secondary);
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.35rem;
+}
+
+.official-doc .table-wrap {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.official-doc .data-table th {
+    background: transparent;
+    border-top: 1px solid var(--border-strong);
+    border-bottom: 1px solid var(--border-strong);
+    border-left: 0;
+    border-right: 0;
+}
+
+.official-doc .data-table td {
+    border-top: 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--border-hairline);
+}
+
+.official-doc .data-table tfoot td {
+    border-top: 1px solid var(--border-strong);
+    border-bottom: 1px solid var(--border-strong);
+    background: transparent !important;
 }
 
 .official-sign-grid {
@@ -1386,7 +1414,8 @@ body.kiosk-active .public-shell {
     text-align: right;
     font-size: 0.88rem;
     color: var(--text-secondary);
-    margin-bottom: 1rem;
+    margin-top: 2rem;
+    margin-bottom: 1.15rem;
 }
 
 .official-sign-line {
@@ -1396,13 +1425,13 @@ body.kiosk-active .public-shell {
 }
 
 .qr-verify-bar {
-    margin-top: 1.75rem;
-    padding-top: 1rem;
-    border-top: 1px dashed var(--border-hairline);
+    margin-top: 2rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--border-hairline);
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.9rem;
+    gap: 1rem;
     flex-wrap: wrap;
 }
 
