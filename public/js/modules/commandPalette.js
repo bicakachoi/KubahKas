@@ -3,7 +3,7 @@
  * Zero-dependency keyboard-first navigation & quick actions
  */
 
-import { smoothScroller } from '../core/smoothScroller.js?v=20261226';
+import { smoothScroller } from '../core/smoothScroller.js?v=20261227';
 import { applyLanguage } from '../core/i18nEngine.js';
 
 const COMMANDS = [

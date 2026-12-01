@@ -60,6 +60,19 @@
                         <strong class="mono tabular-nums">{{ unrestricted_sum | idr }} ({{ unres_pct }}%)</strong>
                     </div>
                 </div>
+                <div class="card card-sunken" style="padding: 0.72rem 0.9rem; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                    <div>
+                        <div class="kpi-label">CASH RUNWAY // ESTIMASI DAYA TAHAN</div>
+                        <div class="mono card-tag">AVG BURN: {{ (intel.avg_weekly_burn if intel else 0) | idr }}/PEKAN</div>
+                    </div>
+                    <span class="section-index-pill">
+                        {% if intel and intel.runway_weeks is not none %}
+                            {{ intel.runway_weeks }} PEKAN
+                        {% else %}
+                            STABLE // NO BURN
+                        {% endif %}
+                    </span>
+                </div>
             </div>
         </div>
     </section>

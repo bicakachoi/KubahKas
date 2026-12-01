@@ -8,7 +8,7 @@ from typing import Any
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from pydantic import ValidationError
 
 from app.core.dependencies import (
@@ -80,6 +80,20 @@ def create_transaction_form(
         }
     )
     return templates.TemplateResponse(request, "pages/ledger_form.html", ctx)
+
+
+@router.get("/check-anomaly", response_class=JSONResponse)
+def check_anomaly_endpoint(
+    tx_type: str = Query("expense"),
+    fund_id: int = Query(1, ge=1),
+    tx_date: str = Query(""),
+    amount_idr: int = Query(0, ge=0),
+    _user: dict[str, Any] = Depends(require_auth),
+    container: AppContainer = Depends(get_container),
+) -> JSONResponse:
+    safe_date = tx_date.strip() or date.today().isoformat()
+    result = container.ledger_service.check_anomaly(tx_type, fund_id, safe_date, amount_idr)
+    return JSONResponse(result)
 
 
 @router.post("/store", dependencies=[Depends(verify_csrf)])

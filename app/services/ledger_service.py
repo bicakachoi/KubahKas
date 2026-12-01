@@ -50,6 +50,40 @@ class LedgerService:
         self._settings = settings
         self._notifications = notifications
 
+    def check_anomaly(
+        self,
+        tx_type: str,
+        fund_id: int,
+        tx_date: str,
+        amount_idr: int,
+    ) -> dict[str, Any]:
+        rows = self._transactions.list_filtered(
+            {
+                "tx_type": tx_type,
+                "fund_id": fund_id,
+                "date_from": tx_date,
+                "date_to": tx_date,
+            },
+            limit=50,
+        )
+        active = [r for r in rows if r.get("status") not in ("rejected", "reversed")]
+        duplicates = [r for r in active if int(r.get("amount_idr") or 0) == int(amount_idr)]
+        daily_sum = sum(int(r.get("amount_idr") or 0) for r in active) + int(amount_idr)
+        threshold = int(self._settings.approval_threshold_idr)
+        split_warning = (
+            tx_type == "expense"
+            and 0 < int(amount_idr) <= threshold
+            and len(active) > 0
+            and daily_sum > threshold
+        )
+        return {
+            "duplicate_warning": len(duplicates) > 0,
+            "duplicate_ref": str(duplicates[0].get("tx_number") or "") if duplicates else "",
+            "split_warning": split_warning,
+            "daily_total": daily_sum,
+            "threshold": threshold,
+        }
+
     def record(
         self,
         payload: TransactionInput,
@@ -131,6 +165,17 @@ class LedgerService:
                     target_url="/transactions",
                     severity="warning",
                 )
+            elif payload.tx_type == "expense" and actor.get("role") == "secretary" and self._notifications is not None:
+                anomaly = self.check_anomaly(payload.tx_type, payload.fund_id, payload.tx_date.isoformat(), 0)
+                if int(anomaly["daily_total"]) > int(anomaly["threshold"]):
+                    self._notifications.notify_role(
+                        "chairman",
+                        "TX_SPLIT_ALERT",
+                        f"Deteksi Akumulasi Pengeluaran ({tx_number})",
+                        f"Total pengeluaran harian pada dana ini mencapai Rp {int(anomaly['daily_total']):,}.".replace(",", "."),
+                        target_url="/transactions",
+                        severity="warning",
+                    )
             return created or {"id": tx_id, "status": status, "tx_number": tx_number}
 
     def approve(self, tx_id: int, chairman: dict[str, Any], ip_address: str = "127.0.0.1") -> None:

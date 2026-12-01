@@ -83,6 +83,35 @@ export function initLedgerForm() {
         setTxt('account', accLabel);
         setTxt('amount', formatIdr(digits));
         setTxt('status', thresholdBadge?.textContent || 'AUTO-POSTED');
+
+        const banner = form.querySelector('[data-anomaly-banner]');
+        const bannerText = form.querySelector('[data-anomaly-text]');
+        if (banner && bannerText) {
+            banner.classList.add('is-hidden');
+            const params = new URLSearchParams({
+                tx_type: typeSelect.value,
+                fund_id: fundSelect.value || '1',
+                tx_date: dateInput?.value || '',
+                amount_idr: String(digits),
+            });
+            fetch(`/transactions/check-anomaly?${params.toString()}`, { headers: { Accept: 'application/json' } })
+                .then((r) => (r.ok ? r.json() : null))
+                .then((res) => {
+                    if (!res) return;
+                    const msgs = [];
+                    if (res.duplicate_warning) {
+                        msgs.push(`Terdeteksi nominal & tanggal identik dengan ${res.duplicate_ref}.`);
+                    }
+                    if (res.split_warning) {
+                        msgs.push(`Akumulasi pengeluaran harian (${formatIdr(res.daily_total)}) melampaui batas approval.`);
+                    }
+                    if (msgs.length) {
+                        bannerText.textContent = msgs.join(' ');
+                        banner.classList.remove('is-hidden');
+                    }
+                })
+                .catch(() => {});
+        }
     };
 
     const syncTypeMode = () => {

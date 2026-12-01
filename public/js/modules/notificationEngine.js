@@ -3,7 +3,7 @@
  * Uses Web Notifications API + Service Worker (Zero third-party bloatware)
  */
 
-import { smoothScroller } from '../core/smoothScroller.js?v=20261226';
+import { smoothScroller } from '../core/smoothScroller.js?v=20261227';
 
 const LAST_ID_KEY = 'kubahkas_last_notif_id';
 

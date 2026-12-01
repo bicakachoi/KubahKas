@@ -55,6 +55,7 @@
             <div class="official-doc-control">
                 <div class="official-doc-control-id">KK-FIN-{{ bulletin.date_to | replace('-', '') }}</div>
                 <div>Record ID: DOC-KK-{{ bulletin.date_to | replace('-', '') }}</div>
+                <div>Integrity: SHA256-{{ bulletin.integrity_hash }}</div>
                 <div>Standard: ISAK 35 &middot; Cash-Basis</div>
                 <div>Period: {{ bulletin.date_from }} &mdash; {{ bulletin.date_to }}</div>
             </div>

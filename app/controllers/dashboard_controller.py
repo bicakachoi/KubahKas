@@ -34,6 +34,13 @@ def dashboard(
     recent_tx = container.transactions.list_filtered({}, limit=10)
     pending_tx = container.transactions.list_pending()
     weekly_summary = container.report_service.get_public_board(week_start, week_end)
+    start_90d = (today - timedelta(days=90)).isoformat()
+    intel = container.report_service.get_financial_intelligence(
+        fund_overview["total_balance"], today.isoformat(), start_90d
+    )
+
+    locks = container.period_locks.all_locks()
+    container.notification_service.check_smart_reminders(user, fund_overview["funds"], locks, today)
 
     ctx = build_view_context(request, "Ringkasan Keuangan", active_menu="dashboard", auth_user=user)
     ctx.update(
@@ -45,6 +52,7 @@ def dashboard(
             "pending_transactions": pending_tx,
             "weekly_income": weekly_summary["weekly_income"],
             "weekly_expense": weekly_summary["weekly_expense"],
+            "intel": intel,
         }
     )
     return templates.TemplateResponse(request, "pages/dashboard.html", ctx)

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
+import json
 from typing import Any
 
 from app.repositories.report_model import ReportModel
@@ -39,6 +41,18 @@ class ReportExportService:
                 total_expense += amount
 
         overview = self._calculator.get_fund_overview()
+        seal_payload = {
+            "date_from": date_from,
+            "date_to": date_to,
+            "total_income": total_income,
+            "total_expense": total_expense,
+            "total_balance": overview["total_balance"],
+            "tx_numbers": [str(r.get("tx_number") or "") for r in rows],
+        }
+        integrity_hash = hashlib.sha256(
+            json.dumps(seal_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()[:16].upper()
+
         return {
             "date_from": date_from,
             "date_to": date_to,
@@ -49,10 +63,31 @@ class ReportExportService:
             "net_weekly": total_income - total_expense,
             "funds": overview["funds"],
             "total_balance": overview["total_balance"],
+            "integrity_hash": integrity_hash,
         }
 
     def get_monthly_cashflow(self, date_from: str, date_to: str) -> list[dict[str, Any]]:
         return self._reports.monthly_cashflow(date_from, date_to)
+
+    def get_financial_intelligence(self, total_balance: int, today_iso: str, start_90d_iso: str) -> dict[str, Any]:
+        rows = self._reports.monthly_cashflow(start_90d_iso, today_iso)
+        total_out = sum(int(r.get("total_expense") or 0) for r in rows)
+        avg_monthly_burn = total_out / max(1, len(rows)) if rows else 0
+        avg_weekly_burn = avg_monthly_burn / 4.33 if avg_monthly_burn > 0 else 0
+        runway_weeks = round(total_balance / avg_weekly_burn, 1) if avg_weekly_burn > 0 else None
+        trend = [
+            {
+                "ym": str(r.get("period_ym") or ""),
+                "income": int(r.get("total_income") or 0),
+                "expense": int(r.get("total_expense") or 0),
+            }
+            for r in rows
+        ]
+        return {
+            "avg_weekly_burn": int(avg_weekly_burn),
+            "runway_weeks": runway_weeks,
+            "trend": trend,
+        }
 
     def get_public_board(self, week_start: str, week_end: str) -> dict[str, Any]:
         overview = self._calculator.get_fund_overview()
