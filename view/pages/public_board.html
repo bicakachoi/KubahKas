@@ -77,4 +77,69 @@
         {% endfor %}
     </div>
 </section>
+
+{% if bulletin %}
+<section class="card" id="rincian">
+    <div class="card-header">
+        <h2 class="card-title">Rincian Mutasi Periode ({{ bulletin.date_from }} s.d. {{ bulletin.date_to }})</h2>
+        <span class="card-tag">VERIFIED LEDGER DETAIL</span>
+    </div>
+    <div class="grid-2">
+        <div>
+            <h3 class="official-section-title">I. Pemasukan Kas</h3>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Uraian</th>
+                            <th class="num">Nominal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if not bulletin.incomes %}
+                            <tr><td colspan="3" class="text-muted" style="text-align: center;">Tidak ada pemasukan.</td></tr>
+                        {% else %}
+                            {% for item in bulletin.incomes %}
+                                <tr>
+                                    <td class="mono tabular-nums">{{ item.tx_date }}</td>
+                                    <td>{{ item.description }}</td>
+                                    <td class="num mono tabular-nums text-success">{{ item.amount_idr | idr }}</td>
+                                </tr>
+                            {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div>
+            <h3 class="official-section-title">II. Pengeluaran Kas</h3>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Uraian</th>
+                            <th class="num">Nominal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if not bulletin.expenses %}
+                            <tr><td colspan="3" class="text-muted" style="text-align: center;">Tidak ada pengeluaran.</td></tr>
+                        {% else %}
+                            {% for item in bulletin.expenses %}
+                                <tr>
+                                    <td class="mono tabular-nums">{{ item.tx_date }}</td>
+                                    <td>{{ item.description }}</td>
+                                    <td class="num mono tabular-nums text-danger">{{ item.amount_idr | idr }}</td>
+                                </tr>
+                            {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
 {% endblock %}

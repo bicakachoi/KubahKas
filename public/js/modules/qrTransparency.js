@@ -48,6 +48,8 @@ const SPECS = [
     [2, 25, 34, 10, [18]],
     [3, 29, 55, 15, [22]],
     [4, 33, 80, 20, [26]],
+    [5, 37, 108, 26, [30]],
+    [6, 41, 136, 36, [34]],
 ];
 
 function buildQrMatrix(text) {
@@ -177,10 +179,11 @@ export function initQrTransparency() {
     const boxes = document.querySelectorAll('[data-qr-box]');
     if (!boxes.length) return;
 
-    const targetUrl = `${window.location.origin}/transparansi`;
-    const svgMarkup = renderQrSvg(targetUrl);
-
     for (const box of boxes) {
+        const path = box.getAttribute('data-qr-target') || '/transparansi';
+        const targetUrl = path.startsWith('http') ? path : `${window.location.origin}${path}`;
+        const svgMarkup = renderQrSvg(targetUrl);
+
         const slot = box.querySelector('[data-qr-svg]');
         if (slot) slot.innerHTML = svgMarkup;
         const urlEl = box.querySelector('[data-qr-url]');

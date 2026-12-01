@@ -16,13 +16,17 @@ router = APIRouter()
 @router.get("/transparansi", response_class=HTMLResponse)
 def public_board(
     request: Request,
+    date_from: str = "",
+    date_to: str = "",
     container: AppContainer = Depends(get_container),
 ) -> HTMLResponse:
     today = date.today()
-    week_start = (today - timedelta(days=today.weekday())).isoformat()
-    week_end = (today + timedelta(days=6 - today.weekday())).isoformat()
+    week_start = date_from.strip() or (today - timedelta(days=today.weekday())).isoformat()
+    week_end = date_to.strip() or (today + timedelta(days=6 - today.weekday())).isoformat()
     board = container.report_service.get_public_board(week_start, week_end)
+    bulletin = container.report_service.get_friday_bulletin(week_start, week_end)
 
     ctx = build_view_context(request, "Papan Transparansi Keuangan Masjid", auth_user=None)
     ctx["board"] = board
+    ctx["bulletin"] = bulletin
     return templates.TemplateResponse(request, "pages/public_board.html", ctx)

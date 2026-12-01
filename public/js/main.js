@@ -9,7 +9,7 @@ import { initCommandPalette } from './modules/commandPalette.js?v=20261205';
 import { initLedgerSearch } from './modules/ledgerSearch.js?v=20261209';
 import { initCashflowCharts } from './modules/cashflowChart.js?v=20261205';
 import { initKioskMode } from './modules/kioskMode.js?v=20261205';
-import { initQrTransparency } from './modules/qrTransparency.js?v=20261205';
+import { initQrTransparency } from './modules/qrTransparency.js?v=20261217';
 
 function initConfirmations() {
     const confirmElements = document.querySelectorAll('[data-confirm]');
