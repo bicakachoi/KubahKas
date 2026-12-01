@@ -41,12 +41,12 @@
             </p>
         </div>
 
-        <div class="qr-box" data-qr-box data-qr-target="/transparansi?date_from={{ board.week_start }}&amp;date_to={{ board.week_end }}#rincian" style="width: 100%;">
+        <div class="qr-box-vertical" data-qr-box data-qr-target="/transparansi?date_from={{ board.week_start }}&amp;date_to={{ board.week_end }}#rincian">
             <div data-qr-svg></div>
-            <div style="min-width: 0;">
+            <div style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.35rem;">
                 <div class="kpi-label">SCAN UNTUK DETAIL MOBILE</div>
-                <div class="mono card-tag" data-qr-url style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0.2rem 0 0.45rem;">/transparansi</div>
-                <button type="button" class="btn btn-secondary btn-sm" data-copy-qr>Salin Link</button>
+                <div class="mono card-tag" data-qr-url style="max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">/transparansi</div>
+                <button type="button" class="btn btn-secondary btn-sm" data-copy-qr style="margin-top: 0.25rem;">Salin Link</button>
             </div>
         </div>
     </aside>

@@ -1718,3 +1718,34 @@ body.kiosk-active .public-shell {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* Vertical Full-Card QR Box (Public Board Hero) */
+.qr-box-vertical {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.85rem;
+    padding: 1.15rem;
+    flex: 1;
+    width: 100%;
+    background: var(--bg-surface-sunken);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+}
+
+.qr-box-vertical [data-qr-svg] {
+    width: min(190px, 100%);
+    aspect-ratio: 1 / 1;
+}
+
+.qr-box-vertical svg {
+    width: 100%;
+    height: 100%;
+    background: #FFFFFF;
+    padding: 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-xs);
+}
